@@ -1,0 +1,345 @@
+:root {
+    /* Premium Luxury Dark Theme */
+    --primary: #060813;
+    --secondary: #0b0f19;
+    --accent: #0066ff;
+    --accent-glow: #3b82f6;
+    --accent-cyan: #06b6d4;
+    --silver: #C0C7D1;
+    --white: #ffffff;
+    --success: #10b981;
+    --warning: #f59e0b;
+    --danger: #ef4444;
+    
+    --glass-bg: rgba(15, 22, 42, 0.65);
+    --glass-border: rgba(255, 255, 255, 0.08);
+    --glass-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.4);
+}
+
+body {
+    background-color: var(--primary);
+    color: var(--white);
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    margin: 0;
+    padding: 0;
+    overflow-x: hidden;
+    background-image: radial-gradient(circle at top right, var(--secondary), var(--primary) 70%);
+    background-attachment: fixed;
+    -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4, h5, h6 {
+    font-family: 'Inter', system-ui, sans-serif;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+}
+
+a {
+    color: var(--accent);
+    text-decoration: none;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+a:hover {
+    color: var(--accent-cyan);
+    text-shadow: 0 0 12px rgba(6, 182, 212, 0.4);
+}
+
+/* Glassmorphism Classes */
+.glass-panel {
+    background: var(--glass-bg);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid var(--glass-border);
+    border-radius: 16px;
+    box-shadow: var(--glass-shadow);
+    padding: 2rem;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.glass-card {
+    background: linear-gradient(145deg, rgba(15, 22, 42, 0.8) 0%, rgba(6, 8, 19, 0.9) 100%);
+    backdrop-filter: blur(12px);
+    border: 1px solid var(--glass-border);
+    border-radius: 12px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.glass-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 28px rgba(0, 102, 255, 0.15);
+    border-color: rgba(255, 255, 255, 0.15);
+}
+
+/* TOTAL FORM DESTRUCTION */
+/* Reset and Premium Wrapping for all inputs */
+input, select, textarea, .glass-input, .form-control, .form-select {
+    background: rgba(10, 15, 30, 0.6) !important;
+    border: 1px solid rgba(255, 255, 255, 0.1) !important;
+    color: var(--white) !important;
+    border-radius: 8px !important;
+    padding: 12px 16px !important;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.95rem;
+    width: 100%;
+    box-shadow: inset 0 2px 4px rgba(0,0,0,0.2) !important;
+}
+
+input:focus, select:focus, textarea:focus, .glass-input:focus, .form-control:focus, .form-select:focus {
+    background: rgba(15, 22, 42, 0.8) !important;
+    border-color: var(--accent) !important;
+    box-shadow: 0 0 0 1px var(--accent), 0 0 15px rgba(0, 102, 255, 0.3), inset 0 2px 4px rgba(0,0,0,0.2) !important;
+    outline: none !important;
+}
+
+input::placeholder, textarea::placeholder {
+    color: rgba(255, 255, 255, 0.3) !important;
+}
+
+/* Force dark theme on selects */
+select option {
+    background-color: var(--primary) !important;
+    color: var(--white) !important;
+    padding: 12px;
+}
+
+/* Fix input-group styling in bootstrap */
+.input-group > .input-group-text {
+    background: rgba(10, 15, 30, 0.6) !important;
+    border: 1px solid rgba(255, 255, 255, 0.1) !important;
+    color: var(--silver) !important;
+    border-radius: 8px 0 0 8px !important;
+}
+
+.input-group > .form-control {
+    border-radius: 0 8px 8px 0 !important;
+}
+
+.input-group > .input-group-text.border-end-0 {
+    border-right: none !important;
+}
+.input-group > .form-control.border-start-0 {
+    border-left: none !important;
+}
+
+/* Buttons */
+.btn-premium {
+    background: linear-gradient(135deg, var(--accent), #1d4ed8);
+    color: var(--white);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 8px;
+    padding: 12px 24px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    box-shadow: 0 4px 15px rgba(0, 102, 255, 0.2);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    cursor: pointer;
+}
+
+.btn-premium:hover {
+    background: linear-gradient(135deg, var(--accent-glow), var(--accent));
+    box-shadow: 0 8px 25px rgba(0, 102, 255, 0.4);
+    transform: translateY(-2px);
+    color: var(--white);
+    border-color: rgba(255,255,255,0.2);
+}
+
+.btn-outline-premium {
+    background: rgba(0, 102, 255, 0.05);
+    border: 1px solid var(--accent);
+    color: var(--accent-glow);
+    border-radius: 8px;
+    padding: 12px 24px;
+    font-weight: 600;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.btn-outline-premium:hover {
+    background: rgba(0, 102, 255, 0.15);
+    color: var(--white);
+    box-shadow: 0 4px 20px rgba(0, 102, 255, 0.3);
+    border-color: var(--accent-glow);
+    transform: translateY(-2px);
+}
+
+/* Navbar */
+.premium-navbar {
+    background: rgba(6, 8, 19, 0.85);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--glass-border);
+}
+
+.premium-navbar .navbar-brand {
+    color: var(--white);
+    font-weight: 700;
+    letter-spacing: -0.5px;
+}
+
+.premium-navbar .nav-link {
+    color: var(--silver);
+    font-weight: 500;
+    transition: color 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.premium-navbar .nav-link:hover, .premium-navbar .nav-link.active {
+    color: var(--white);
+    text-shadow: 0 0 10px rgba(255,255,255,0.2);
+}
+
+/* Sidebar */
+.premium-sidebar {
+    background: rgba(10, 15, 30, 0.5);
+    backdrop-filter: blur(20px);
+    border-right: 1px solid var(--glass-border);
+    min-height: calc(100vh - 60px);
+}
+
+.sidebar-link {
+    color: var(--silver);
+    padding: 12px 20px;
+    margin: 4px 12px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    font-weight: 500;
+}
+
+.sidebar-link:hover, .sidebar-link.active {
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--white);
+    box-shadow: inset 3px 0 0 var(--accent);
+    transform: translateX(4px);
+}
+
+/* Status Badges */
+.status-badge {
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    display: inline-flex;
+    align-items: center;
+}
+
+.status-badge::before {
+    content: '';
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    margin-right: 6px;
+}
+
+.status-pending { background: rgba(245, 158, 11, 0.1); color: var(--warning); border: 1px solid rgba(245, 158, 11, 0.2); }
+.status-pending::before { background-color: var(--warning); box-shadow: 0 0 8px var(--warning); }
+
+.status-approved { background: rgba(16, 185, 129, 0.1); color: var(--success); border: 1px solid rgba(16, 185, 129, 0.2); }
+.status-approved::before { background-color: var(--success); box-shadow: 0 0 8px var(--success); }
+
+.status-in-progress { background: rgba(0, 102, 255, 0.1); color: var(--accent-glow); border: 1px solid rgba(0, 102, 255, 0.2); }
+.status-in-progress::before { background-color: var(--accent-glow); box-shadow: 0 0 8px var(--accent-glow); }
+
+.status-completed { background: rgba(192, 199, 209, 0.1); color: var(--silver); border: 1px solid rgba(192, 199, 209, 0.2); }
+.status-completed::before { background-color: var(--silver); }
+
+/* Table styling */
+.glass-table {
+    color: var(--white);
+    border-collapse: separate;
+    border-spacing: 0 8px;
+    margin-top: -8px;
+}
+
+.glass-table th {
+    background: transparent;
+    border: none;
+    color: rgba(255,255,255,0.5);
+    font-weight: 500;
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    padding: 16px 20px;
+}
+
+.glass-table tbody tr {
+    background: rgba(255, 255, 255, 0.02);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    border-radius: 8px;
+}
+
+.glass-table td {
+    border-top: 1px solid rgba(255,255,255,0.03);
+    border-bottom: 1px solid rgba(255,255,255,0.03);
+    padding: 16px 20px;
+    vertical-align: middle;
+}
+
+.glass-table td:first-child {
+    border-left: 1px solid rgba(255,255,255,0.03);
+    border-top-left-radius: 8px;
+    border-bottom-left-radius: 8px;
+}
+
+.glass-table td:last-child {
+    border-right: 1px solid rgba(255,255,255,0.03);
+    border-top-right-radius: 8px;
+    border-bottom-right-radius: 8px;
+}
+
+.glass-table tbody tr:hover {
+    background: rgba(255, 255, 255, 0.05);
+    transform: scale(1.01);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+}
+
+/* Scrollbar */
+::-webkit-scrollbar {
+    width: 6px;
+}
+::-webkit-scrollbar-track {
+    background: var(--primary);
+}
+::-webkit-scrollbar-thumb {
+    background: rgba(255,255,255,0.1);
+    border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+    background: rgba(255,255,255,0.2);
+}
+
+/* Glass Table Cell Transparent Fix & Premium Glow Animations */
+.glass-table td, .glass-table th {
+    background-color: transparent !important;
+}
+
+.glass-card-glow-info {
+    box-shadow: 0 0 15px rgba(0, 172, 255, 0.1);
+}
+.glass-card-glow-accent {
+    box-shadow: 0 0 15px rgba(0, 102, 255, 0.1);
+}
+.glass-card-glow-warning {
+    box-shadow: 0 0 15px rgba(245, 158, 11, 0.1);
+}
+.glass-card-glow-success {
+    box-shadow: 0 0 15px rgba(16, 185, 129, 0.1);
+}
+
+.glass-card:hover {
+    box-shadow: 0 0 25px rgba(0, 102, 255, 0.3) !important;
+    border-color: rgba(0, 102, 255, 0.5) !important;
+}
+
+/* Custom glow borders for analytics cards */
+.border-glow-info { border-left: 4px solid var(--accent-cyan) !important; box-shadow: 0 0 10px rgba(6, 182, 212, 0.2); }
+.border-glow-accent { border-left: 4px solid var(--accent) !important; box-shadow: 0 0 10px rgba(0, 102, 255, 0.2); }
+.border-glow-warning { border-left: 4px solid var(--warning) !important; box-shadow: 0 0 10px rgba(245, 158, 11, 0.2); }
+.border-glow-success { border-left: 4px solid var(--success) !important; box-shadow: 0 0 10px rgba(16, 185, 129, 0.2); }
+.border-glow-danger { border-left: 4px solid var(--danger) !important; box-shadow: 0 0 10px rgba(239, 68, 68, 0.2); }
+.border-glow-primary { border-left: 4px solid #a855f7 !important; box-shadow: 0 0 10px rgba(168, 85, 247, 0.2); }

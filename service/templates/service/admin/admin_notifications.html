@@ -1,0 +1,116 @@
+{% extends 'service/base.html' %}
+{% load static %}
+
+{% block title %}System Notifications | VelisCore{% endblock %}
+
+{% block content %}
+<div class="fade-in">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold mb-1"><i class="fas fa-bell text-cyan me-2"></i>System Notifications</h2>
+            <p class="text-silver mb-0">Broadcast messages to all users or notify specific customers.</p>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Notification Logs (Left col-lg-7) -->
+        <div class="col-lg-7">
+            <div class="glass-panel p-4 mb-4">
+                <h5 class="fw-bold text-white mb-3"><i class="fas fa-history text-accent me-2"></i>Notification Log</h5>
+                
+                <!-- Search bar -->
+                <form method="GET" action="" class="mb-3">
+                    <div class="input-group">
+                        <span class="input-group-text bg-transparent text-silver border-end-0"><i class="fas fa-search"></i></span>
+                        <input type="text" name="q" class="form-control border-start-0 text-white" placeholder="Search logs by keyword or user..." value="{{ search_query }}">
+                        <button type="submit" class="btn btn-premium px-3"><i class="fas fa-filter"></i></button>
+                    </div>
+                </form>
+
+                <div style="max-height: 480px; overflow-y: auto; padding-right: 5px;">
+                    <div class="table-responsive">
+                        <table class="table glass-table mb-0 align-middle">
+                            <thead class="bg-dark bg-opacity-50">
+                                <tr>
+                                    <th>User</th>
+                                    <th>Details</th>
+                                    <th>Sent At</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for n in notifications %}
+                                <tr class="glass-row">
+                                    <td class="text-white fw-bold">{{ n.user.username }}</td>
+                                    <td>
+                                        <div class="fw-bold text-white">
+                                            {% if n.notification_type == 'success' %}
+                                                <i class="fas fa-check-circle text-success me-1"></i>
+                                            {% elif n.notification_type == 'warning' %}
+                                                <i class="fas fa-exclamation-triangle text-warning me-1"></i>
+                                            {% elif n.notification_type == 'danger' %}
+                                                <i class="fas fa-exclamation-circle text-danger me-1"></i>
+                                            {% else %}
+                                                <i class="fas fa-info-circle text-cyan me-1"></i>
+                                            {% endif %}
+                                            {{ n.title }}
+                                        </div>
+                                        <p class="mb-0 text-silver small text-wrap" style="max-width: 250px;">{{ n.message }}</p>
+                                    </td>
+                                    <td class="small text-silver">{{ n.created_at|date:"M d, Y H:i" }}</td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="3" class="text-center py-5 text-silver">No notification history found.</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Compose Form (Right col-lg-5) -->
+        <div class="col-lg-5">
+            <div class="glass-panel p-4 h-100">
+                <h5 class="fw-bold text-white mb-3"><i class="fas fa-paper-plane text-cyan me-2"></i>Compose Notification</h5>
+                
+                <form action="{% url 'admin_notifications' %}" method="POST">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label class="form-label text-silver small">Target Recipient</label>
+                        <select name="user_id" class="form-select text-white" required>
+                            <option value="all">Broadcast to All Customers (All users)</option>
+                            {% for u in users %}
+                                <option value="{{ u.id }}">{{ u.username }} ({{ u.email }})</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label text-silver small">Title</label>
+                        <input type="text" name="title" class="form-control text-white" required placeholder="e.g. Schedule Update / System Maintenance">
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label text-silver small">Message</label>
+                        <textarea name="message" class="form-control text-white" rows="5" required placeholder="Type notification content details..."></textarea>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label text-silver small">Theme Type</label>
+                        <select name="notification_type" class="form-select text-white">
+                            <option value="info" selected>Information (Blue)</option>
+                            <option value="success">Success (Green)</option>
+                            <option value="warning">Warning (Orange)</option>
+                            <option value="danger">Alert / Critical (Red)</option>
+                        </select>
+                    </div>
+
+                    <button type="submit" class="btn btn-premium w-100 py-3 mt-2"><i class="fas fa-paper-plane me-2"></i>Send Notification</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

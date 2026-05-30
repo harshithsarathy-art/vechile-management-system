@@ -1,0 +1,993 @@
+/* auth.css - premium authentication pages */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+
+:root {
+  --accent-color: #0066ff; /* electric blue */
+  --bg-dark: #060813;
+  --bg-gradient: linear-gradient(135deg, #060813 0%, #0b0f19 100%);
+  --card-bg: rgba(15, 22, 42, 0.65);
+  --glass-blur: 12px;
+  --text-primary: #e0e0e0;
+  --text-muted: #a0a0a0;
+}
+
+/* Layout isolation styling inside base template */
+body.auth-page-body {
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  background: #03050a !important;
+}
+body.auth-page-body .premium-navbar {
+  display: none !important;
+}
+body.auth-page-body .container-fluid {
+  padding: 0 !important;
+  margin: 0 !important;
+  max-width: 100vw !important;
+  width: 100vw !important;
+}
+body.auth-page-body .row {
+  margin: 0 !important;
+  padding: 0 !important;
+  width: 100% !important;
+}
+body.auth-page-body main {
+  padding: 0 !important;
+  margin: 0 !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  flex: 0 0 100% !important;
+}
+
+/* Split Layout Container */
+.login-split {
+  display: flex;
+  width: 100vw;
+  height: 100vh;
+  min-height: 100vh;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background: #03050a;
+  position: relative;
+}
+
+/* Left Hero visual column (55%) */
+.login-split .left {
+  flex: 0 0 55%;
+  width: 55%;
+  height: 100%;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background-color: #03050a;
+  background-image: 
+    radial-gradient(circle at 10% 20%, rgba(0, 102, 255, 0.25) 0%, transparent 50%),
+    radial-gradient(circle at 90% 80%, rgba(6, 182, 212, 0.15) 0%, transparent 50%),
+    radial-gradient(circle at 50% 50%, rgba(11, 15, 25, 0.8) 0%, #03050a 100%);
+  padding: 3rem 4rem 4rem;
+}
+
+/* Concentric HUD elements rotating animations */
+@keyframes spinClockwise {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+@keyframes spinCounterClockwise {
+  from { transform: rotate(360deg); }
+  to { transform: rotate(0deg); }
+}
+.diag-ring-clockwise {
+  transform-origin: 400px 220px;
+  animation: spinClockwise 38s infinite linear;
+}
+.diag-ring-counter {
+  transform-origin: 400px 220px;
+  animation: spinCounterClockwise 26s infinite linear;
+}
+
+/* Rotating glowing orb visual */
+.glow-orb {
+  position: absolute;
+  width: 500px;
+  height: 500px;
+  background: radial-gradient(circle, rgba(0, 102, 255, 0.12) 0%, transparent 70%);
+  top: 10%;
+  left: 10%;
+  z-index: 2;
+  pointer-events: none;
+  filter: blur(40px);
+}
+
+/* Left Brand Badge */
+.brand-logo {
+  position: absolute;
+  top: 40px;
+  left: 40px;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  font-family: 'Orbitron', sans-serif;
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: #ffffff;
+  letter-spacing: 1.5px;
+}
+
+/* Left typography styles */
+.left-content {
+  position: relative;
+  z-index: 5;
+  text-align: left;
+  max-width: 560px;
+  margin-top: 0;
+  margin-bottom: 0;
+  padding-left: 0.5rem;
+  transform: translateY(-20px); /* Nudge text slightly upward */
+}
+.hero-title {
+  font-family: 'Poppins', sans-serif;
+  font-size: 2.15rem; /* Reduced by ~14% from 2.5rem for better balance */
+  font-weight: 700;
+  line-height: 1.3;
+  color: #ffffff;
+  margin-bottom: 0.85rem;
+  letter-spacing: -0.5px;
+}
+.hero-subtitle {
+  font-family: 'Inter', sans-serif;
+  font-size: 1.05rem;
+  font-weight: 400;
+  line-height: 1.6;
+  color: #a0aec0;
+  letter-spacing: 0.2px;
+}
+
+/* Vector Illustration Container */
+.car-visual-container {
+  width: 100%;
+  max-width: 600px;
+  margin: 0 auto -2.5rem auto; /* negative bottom margin to pull the text closer */
+  position: relative;
+  z-index: 3;
+  transform: translateY(-40px); /* Nudge car upward for upper-middle feel */
+  transition: transform 0.3s ease;
+}
+
+/* Neon Pulse Animation for SVG visual */
+@keyframes neonPulse {
+  0% {
+    filter: drop-shadow(0 0 6px rgba(0, 102, 255, 0.45)) drop-shadow(0 0 10px rgba(0, 242, 254, 0.25));
+  }
+  100% {
+    filter: drop-shadow(0 0 14px rgba(0, 102, 255, 0.75)) drop-shadow(0 0 25px rgba(0, 242, 254, 0.55));
+  }
+}
+.hero-svg-car {
+  width: 100%;
+  height: auto;
+  animation: neonPulse 4s infinite alternate ease-in-out;
+}
+
+/* Right Form column (45%) */
+.login-split .right {
+  flex: 0 0 45%;
+  width: 45%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow-y: auto; /* Graceful scroll inside the form column if it overflows */
+  background-color: #05070e;
+  background-image: radial-gradient(circle at center, rgba(15, 22, 42, 0.5) 0%, #05070e 100%);
+  padding: 2.5rem;
+  position: relative;
+  z-index: 5;
+}
+
+/* Premium login card */
+.login-card {
+  max-width: 460px;
+  width: 100%;
+  padding: 40px; /* balanced padding */
+  border-radius: 24px !important;
+  background: rgba(8, 18, 40, 0.82) !important;
+  backdrop-filter: blur(18px) !important;
+  -webkit-backdrop-filter: blur(18px) !important;
+  border: 1px solid rgba(0, 180, 255, 0.18) !important;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6), 0 0 30px rgba(0, 191, 255, 0.04) !important;
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  margin: auto; /* center vertically and horizontally */
+}
+
+.login-card .alert-danger {
+  margin: 0 auto 1rem;
+  max-width: 100%;
+  padding: 12px;
+  border-radius: 12px;
+  background: rgba(255,61,87,0.12) !important;
+  border: 1px solid var(--danger) !important;
+  color: #fff !important;
+  font-size: 0.85rem;
+  text-align: center;
+}
+
+/* Unified select dropdown styling matching inputs */
+.login-card select {
+  flex: 1;
+  background: transparent !important;
+  border: none !important;
+  color: var(--text-primary) !important;
+  height: 100% !important;
+  padding: 0 1.2rem;
+  font-size: 0.95rem;
+  font-family: 'Inter', sans-serif;
+  outline: none;
+  appearance: none;
+  /* custom arrow */
+  background-image: url('data:image/svg+xml;charset=US-ASCII,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 4 5"><path fill="%23fff" d="M2 0L0 2h4zm0 5L0 3h4z"/></svg>');
+  background-repeat: no-repeat;
+  background-position: right 0.8rem center;
+  background-size: 0.6rem;
+}
+
+.login-card select option {
+  background: #0b0f19;
+  color: var(--text-primary);
+}
+
+
+/* ============================================================ */
+/* REGISTRATION PAGE — Split, Card & Grid Overrides             */
+/* ============================================================ */
+
+/* Registration: Shift split ratio so wider card fits comfortably */
+/* Registration overrides removed – use login defaults */
+
+
+/* Registration header spacing */
+.reg-header {
+  margin-bottom: 32px;
+}
+.reg-icon {
+  font-size: 2.25rem;
+  display: block;
+  margin-bottom: 12px;
+}
+.reg-title {
+  font-family: 'Poppins', sans-serif;
+  letter-spacing: -0.5px;
+  margin-bottom: 6px;
+}
+.reg-subtitle {
+  margin-bottom: 0;
+}
+
+/* Registration 2-column grid rows */
+.reg-grid-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  margin-bottom: 20px;
+}
+.reg-field {
+  min-width: 0; /* Prevent grid blowout */
+}
+.reg-field-full {
+  margin-bottom: 20px;
+}
+
+/* Label weight helper */
+.fw-500 {
+  font-weight: 500 !important;
+}
+
+/* Register submit button */
+.reg-submit {
+  height: 52px;
+  margin-top: 8px;
+  margin-bottom: 16px;
+  font-size: 1rem;
+}
+
+/* Register sign-in link */
+.reg-signin-link {
+  padding-top: 4px;
+}
+
+/* Premium file upload badge ("Browse" button) */
+.file-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 16px;
+  border-radius: 8px;
+  background: rgba(0, 102, 255, 0.15);
+  border: 1px solid rgba(0, 150, 255, 0.3);
+  color: var(--accent-color);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  flex-shrink: 0;
+}
+.custom-file-input-wrapper:hover .file-badge {
+  background: rgba(0, 102, 255, 0.25);
+  border-color: rgba(0, 150, 255, 0.5);
+  box-shadow: 0 0 10px rgba(0, 102, 255, 0.3);
+}
+
+/* Particle animation */
+.particles-container {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+.particle {
+  position: absolute;
+  background: rgba(0, 191, 255, 0.35); /* Subtle glowing particles */
+  border-radius: 50%;
+  animation: floatUp infinite ease-in-out;
+}
+@keyframes floatUp {
+  0% {
+    transform: translateY(100vh) scale(0.6) rotate(0deg);
+    opacity: 0;
+  }
+  50% {
+    opacity: 0.55;
+  }
+  100% {
+    transform: translateY(-10vh) scale(1.1) rotate(360deg);
+    opacity: 0;
+  }
+}
+
+/* Neon glow & light streak effect */
+.pulse-glow {
+  text-shadow: 0 0 15px rgba(0, 191, 255, 0.6);
+  animation: pulseGlow 3s infinite alternate;
+}
+@keyframes pulseGlow {
+  from {
+    filter: drop-shadow(0 0 4px rgba(0, 191, 255, 0.4));
+  }
+  to {
+    filter: drop-shadow(0 0 15px rgba(0, 191, 255, 0.8));
+  }
+}
+
+.light-streak {
+  position: absolute;
+  top: 0;
+  left: -150%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.04),
+    rgba(0, 191, 255, 0.08),
+    rgba(255, 255, 255, 0.04),
+    transparent
+  );
+  transform: skewX(-25deg);
+  z-index: 3;
+  animation: streak 12s infinite linear; /* Slower, more elegant sweep */
+}
+@keyframes streak {
+  0% { left: -150%; }
+  25% { left: 150%; }
+  100% { left: 150%; }
+}
+
+.text-accent {
+  color: var(--accent-color) !important;
+}
+.text-silver {
+  color: #c0c0c0 !important;
+}
+
+/* Custom premium checkbox */
+.form-check-input {
+  background-color: rgba(255, 255, 255, 0.04) !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.15) !important;
+  border-radius: 6px !important;
+  width: 18px !important;
+  height: 18px !important;
+  margin-top: 0.15em !important;
+  cursor: pointer;
+  box-shadow: none !important;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
+}
+.form-check-input:checked {
+  background-color: #0066ff !important;
+  border-color: #0066ff !important;
+  box-shadow: 0 0 10px rgba(0, 102, 255, 0.5) !important;
+}
+.form-check-input:focus {
+  border-color: #00bfff !important;
+}
+
+/* Premium gradient buttons with hover effect */
+.btn-premium {
+  background: linear-gradient(135deg, #0A84FF, #2563EB) !important;
+  border: 1px solid rgba(0, 150, 255, 0.4) !important;
+  border-radius: 12px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.5px !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 18px rgba(0, 102, 255, 0.35), 0 0 12px rgba(0, 150, 255, 0.2) !important;
+  transition: all 0.3s ease !important;
+}
+.btn-premium:hover {
+  background: linear-gradient(135deg, #1A8FFF, #3B7BFF) !important;
+  box-shadow: 0 0 25px rgba(0, 150, 255, 0.45), 0 8px 24px rgba(0, 102, 255, 0.4) !important;
+  transform: translateY(-2px) !important;
+  color: #ffffff !important;
+}
+.btn-premium:active {
+  transform: translateY(0px) !important;
+  box-shadow: 0 0 15px rgba(0, 150, 255, 0.35), 0 4px 12px rgba(0, 102, 255, 0.3) !important;
+}
+/* Disabled / incomplete form state — stays clearly visible */
+.btn-premium:disabled,
+.btn-premium.disabled,
+.btn-premium[disabled] {
+  background: rgba(30, 100, 255, 0.45) !important;
+  border: 1px solid rgba(0, 180, 255, 0.35) !important;
+  color: rgba(255, 255, 255, 0.85) !important;
+  box-shadow: 0 2px 10px rgba(0, 102, 255, 0.15) !important;
+  cursor: not-allowed;
+  transform: none !important;
+  opacity: 1 !important; /* Override Bootstrap's default 0.65 opacity */
+}
+
+/* Smooth Input Focus Transition */
+.glass-input {
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
+}
+.glass-input:focus {
+  border-color: #0066ff !important;
+  box-shadow: 0 0 15px rgba(0, 102, 255, 0.25), inset 0 2px 4px rgba(0, 0, 0, 0.2) !important;
+}
+
+/* Hover arrow animation */
+.btn-premium:hover i {
+  transform: translateX(5px);
+}
+.btn-premium i {
+  transition: transform 0.3s ease;
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.fade-in {
+  opacity: 0;
+  animation: fadeInUp 1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Spinner */
+.spinner-border {
+  width: 1rem;
+  height: 1rem;
+  border-width: .15em;
+  vertical-align: middle;
+  margin-left: .5rem;
+}
+
+/* Password toggle */
+.login-card .input-group {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.password-toggle {
+  position: absolute;
+  right: 0px;
+  top: 0px;
+  bottom: 0px;
+  width: 44px;
+  cursor: pointer;
+  color: var(--text-muted);
+  z-index: 10;
+  font-size: 0.9rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: color 0.2s, text-shadow 0.2s;
+}
+.password-toggle:hover {
+  color: var(--accent-color);
+  text-shadow: 0 0 8px rgba(0,191,255,0.5);
+}
+/* Prevent text from going behind the eye icon */
+.login-card input[type="password"] {
+  padding-right: 2.8rem !important;
+}
+
+/* ============================================================ */
+/* RESPONSIVE — Desktop large, Tablet, Mobile                   */
+/* ============================================================ */
+
+@media (max-width: 1199px) {
+  .login-split .left {
+    padding: 3rem;
+  }
+  .hero-title {
+    font-size: 2.0rem;
+  }
+  /* Registration: tighter on smaller desktops */
+  .register-page .login-split .left {
+    flex: 0 0 38%;
+    width: 38%;
+  }
+  .register-page .login-split .right,
+  .register-page .reg-right {
+    flex: 0 0 62% !important;
+    width: 62% !important;
+  }
+  .reg-card {
+    padding: 36px 40px !important;
+  }
+}
+
+@media (max-width: 991px) {
+  .login-split {
+    flex-direction: column;
+    overflow-y: auto;
+  }
+  body.auth-page-body {
+    overflow: auto !important;
+  }
+  .login-split .left, .login-split .right {
+    flex: none !important;
+    width: 100% !important;
+    height: auto;
+  }
+  .login-split .left {
+    height: 45vh;
+    padding: 3rem 2rem 2rem 2rem;
+    justify-content: center;
+    align-items: center;
+  }
+  /* Register page: shorter hero on tablet */
+  .register-page .login-split .left {
+    height: 35vh;
+    flex: none !important;
+    width: 100% !important;
+  }
+  .register-page .login-split .right,
+  .register-page .reg-right {
+    flex: none !important;
+    width: 100% !important;
+    padding: 2rem 1.5rem;
+  }
+  .brand-logo {
+    top: 24px;
+    left: 24px;
+  }
+  .car-visual-container {
+    max-width: 420px;
+    margin: 1.5rem auto 0 auto;
+    transform: translateY(0);
+  }
+  .left-content {
+    display: none;
+  }
+  .login-split .right {
+    padding: 2.5rem 1.5rem;
+    min-height: 55vh;
+  }
+  .login-card {
+    padding: 30px;
+    border-radius: 16px;
+    transform: none !important; /* Reset horizontal shift on mobile/tablets */
+  }
+  .reg-card {
+    max-width: 600px !important;
+    padding: 30px 28px !important;
+  }
+  .reg-grid-row {
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+}
+
+@media (max-width: 767px) {
+  /* Stack registration grid to single column on mobile */
+  .reg-grid-row {
+    grid-template-columns: 1fr;
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+  .reg-card {
+    max-width: 100% !important;
+    padding: 28px 20px !important;
+  }
+  .reg-header {
+    margin-bottom: 24px;
+  }
+  .reg-submit {
+    height: 48px;
+  }
+  /* Register page: even shorter hero on phone */
+  .register-page .login-split .left {
+    height: 28vh;
+  }
+}
+
+/* ------------------------------------------------------------ */
+/* 1. Premium Custom Checkbox */
+.form-check {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  position: relative;
+  padding-left: 0 !important;
+}
+.form-check-input {
+  /* Hide native checkbox visually but keep accessible */
+  -webkit-appearance: none !important;
+  -moz-appearance: none !important;
+  appearance: none !important;
+  width: 22px !important;
+  height: 22px !important;
+  min-width: 22px;
+  margin: 0 !important;
+  padding: 0 !important;
+  border-radius: 8px !important;
+  border: 1.5px solid rgba(0, 150, 255, 0.35) !important;
+  background: rgba(10, 20, 40, 0.6) !important;
+  cursor: pointer;
+  position: relative;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+/* Subtle neon glow on hover */
+.form-check-input:hover {
+  border-color: rgba(0, 150, 255, 0.6) !important;
+  box-shadow: 0 0 10px rgba(0, 102, 255, 0.25) !important;
+}
+/* Checked state: fill + glow */
+.form-check-input:checked {
+  background: linear-gradient(135deg, #0050dd, #0080ff) !important;
+  border-color: #0088ff !important;
+  box-shadow: 0 0 14px rgba(0, 102, 255, 0.6), 0 0 4px rgba(0, 200, 255, 0.3) !important;
+}
+/* Animated tick mark via ::after */
+.form-check-input::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 6px;
+  width: 7px;
+  height: 12px;
+  border: solid white;
+  border-width: 0 2.5px 2.5px 0;
+  transform: rotate(45deg) scale(0);
+  transform-origin: center;
+  opacity: 0;
+  transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.form-check-input:checked::after {
+  transform: rotate(45deg) scale(1);
+  opacity: 1;
+}
+/* Label alignment */
+.form-check-label {
+  cursor: pointer;
+  user-select: none;
+  line-height: 1;
+}
+
+/* 1.5. Custom File Input Styling */
+.form-control-file {
+  background: rgba(255, 255, 255, 0.04) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  border-radius: 8px !important;
+  color: var(--text-muted) !important;
+  padding: 0.5rem !important;
+  cursor: pointer;
+}
+.form-control-file::file-selector-button {
+  background: rgba(255, 255, 255, 0.1) !important;
+  border: none !important;
+  border-radius: 6px !important;
+  color: var(--text-primary) !important;
+  padding: 0.3rem 0.8rem !important;
+  margin-right: 1rem !important;
+  cursor: pointer;
+}
+
+/* ------------------------------------------------------------ */
+/* 2. Password row alignment (baseline) */
+.login-card .mb-1 {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline; /* keep label and link on same line */
+}
+/* ------------------------------------------------------------ */
+/* 3. Premium Input Styling (unified glass containers) */
+/* The parent .input-group acts as the unified glass input container */
+.login-card .input-group {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: 56px; /* Match spec: 56px minimum height! */
+  background: rgba(8, 18, 40, 0.82) !important; /* matching richer glass background */
+  border: 1px solid rgba(0, 180, 255, 0.18) !important; /* richer blue border */
+  border-radius: 14px !important; /* Match spec: 14px border-radius! */
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+  overflow: hidden; /* Lock content shape */
+}
+
+/* Unified focus glow on the container */
+.login-card .input-group:focus-within {
+  border-color: #0066ff !important;
+  box-shadow: 0 0 14px rgba(0, 102, 255, 0.65), inset 0 2px 4px rgba(0,0,0,0.15) !important;
+}
+
+/* Unified input group text */
+.login-card .input-group-text {
+  background: transparent !important;
+  border: none !important;
+  color: var(--accent-color);
+  padding: 0 0 0 1.2rem !important; /* premium generous left padding */
+  margin: 0 !important;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-size: 1.1rem; /* slightly larger icon */
+}
+
+/* Remove default backgrounds/borders from all inputs inside input-groups */
+.login-card .input-group .glass-input,
+.login-card .input-group input[type="text"],
+.login-card .input-group input[type="email"],
+.login-card .input-group input[type="password"],
+.login-card .input-group input[type="number"],
+.login-card .input-group input[type="tel"],
+.login-card .input-group input[type="url"],
+.login-card .input-group input[type="date"],
+.login-card .input-group textarea,
+.login-card .input-group select {
+  flex: 1;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  color: var(--text-primary) !important;
+  height: 100% !important; /* fill parent 56px height perfectly */
+  padding: 0 1.2rem; /* uniform padding */
+  font-size: 0.95rem; /* premium text sizing */
+  font-family: 'Inter', sans-serif;
+  outline: none;
+  width: 100%;
+  border-radius: 0 !important; /* No inner border-radius — parent handles it */
+}
+
+/* Keep standalone input styles for compatibility */
+.glass-input,
+.login-card input[type="text"],
+.login-card input[type="email"],
+.login-card input[type="password"],
+.login-card input[type="number"],
+.login-card input[type="tel"],
+.login-card input[type="url"],
+.login-card input[type="date"],
+.login-card textarea,
+.login-card select {
+  width: 100%;
+  height: 56px; /* Match spec: 56px minimum height! */
+  background: rgba(8, 18, 40, 0.82) !important;
+  border: 1px solid rgba(0, 180, 255, 0.18) !important;
+  border-radius: 14px !important; /* Match spec: 14px border-radius! */
+  color: var(--text-primary) !important;
+  padding: 0 1.2rem;
+  font-size: 0.95rem;
+  font-family: 'Inter', sans-serif;
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+  outline: none;
+}
+.glass-input:focus,
+.login-card input[type="text"]:focus,
+.login-card input[type="email"]:focus,
+.login-card input[type="password"]:focus,
+.login-card input[type="number"]:focus,
+.login-card input[type="tel"]:focus,
+.login-card input[type="url"]:focus,
+.login-card input[type="date"]:focus,
+.login-card textarea:focus,
+.login-card select:focus {
+  border-color: #0066ff !important;
+  box-shadow: 0 0 14px rgba(0,102,255,0.65), inset 0 2px 4px rgba(0,0,0,0.15) !important;
+}
+
+.login-card input::placeholder {
+  color: rgba(160, 160, 160, 0.5);
+}
+/* Django select dropdown styling */
+.login-card select option {
+  background: #0b0f19;
+  color: var(--text-primary);
+}
+/* Custom file input wrapper */
+.custom-file-input-wrapper {
+  position: relative;
+  height: 56px; /* Match standard input height exactly */
+  width: 100%;
+}
+.custom-file-input-wrapper input[type="file"] {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+}
+.custom-file-label {
+  display: flex;
+  align-items: center;
+  height: 100%;
+  background: rgba(8, 18, 40, 0.82) !important; /* matching richer glass */
+  border: 1px solid rgba(0, 180, 255, 0.18) !important; /* matching blue border */
+  border-radius: 14px !important; /* Match spec: 14px border radius! */
+  padding: 0 1.2rem;
+  color: var(--text-muted);
+  cursor: pointer;
+  font-size: 0.95rem;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: none;
+  gap: 0;
+}
+.custom-file-label:hover {
+  border-color: #0066ff !important;
+  box-shadow: 0 0 14px rgba(0, 102, 255, 0.5) !important;
+}
+.custom-file-label i {
+  margin-right: 0.85rem !important;
+  font-size: 1.1rem;
+  color: var(--accent-color);
+  transition: transform 0.3s ease;
+  flex-shrink: 0;
+}
+.custom-file-input-wrapper:hover .custom-file-label i {
+  transform: translateY(-2px); /* premium lift micro-animation */
+}
+.custom-file-input-wrapper:active .custom-file-label {
+  transform: scale(0.985); /* premium click feedback animation */
+}
+.file-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 500;
+  transition: color 0.3s ease;
+  flex: 1;
+  min-width: 0;
+}
+/* ------------------------------------------------------------ */
+/* 4. Sign‑In Button Polish — uses definitions from block above */
+/* (no duplicate needed — primary .btn-premium rules are defined earlier) */
+/* ------------------------------------------------------------ */
+/* 5. SVG Enhancements */
+/* Wheel glow animation – target circles with radius 33 */
+circle[r="33"] {
+  animation: wheelGlow 3s infinite ease-in-out;
+}
+@keyframes wheelGlow {
+  0%,100% { filter: drop-shadow(0 0 8px rgba(0,191,255,0.4)); }
+  50% { filter: drop-shadow(0 0 18px rgba(0,191,255,0.8)); }
+}
+/* Moving diagnostic scan line (horizontal) */
+.login-split .left::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, rgba(0,191,255,0.12), transparent);
+  transform: translateX(-100%);
+  animation: scanLine 6s infinite linear;
+  pointer-events: none;
+}
+@keyframes scanLine {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+/* ------------------------------------------------------------ */
+/* 6. Page Entrance Fade‑In */
+.login-split {
+  opacity: 0;
+  animation: pageFadeIn 0.8s forwards ease-out;
+}
+@keyframes pageFadeIn {
+  to { opacity: 1; }
+}
+/* ------------------------------------------------------------ */
+/* 7. Premium SVG Micro-Animations */
+.car-path {
+  animation: carPulse 4s infinite alternate ease-in-out;
+}
+@keyframes carPulse {
+  0% {
+    stroke-width: 3.5;
+    filter: drop-shadow(0 0 4px rgba(0, 102, 255, 0.45));
+  }
+  100% {
+    stroke-width: 4;
+    filter: drop-shadow(0 0 12px rgba(0, 102, 255, 0.8)) drop-shadow(0 0 20px rgba(0, 242, 254, 0.6));
+  }
+}
+
+.wheel-rotate {
+  transform-origin: center;
+  animation: wheelRotate 18s infinite linear;
+}
+@keyframes wheelRotate {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+/* ============================================================ */
+/* 8. CRITICAL SIGN-IN BUTTON REPAIR                           */
+/* ============================================================ */
+.auth-submit-btn {
+    width: 100%;
+    min-height: 56px;
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #0A84FF, #2563EB) !important;
+    color: #ffffff !important;
+    border: none !important;
+    border-radius: 16px !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    position: relative;
+    z-index: 50;
+    margin-top: 24px;
+    font-family: 'Inter', sans-serif;
+    font-weight: 600 !important;
+    font-size: 1rem !important;
+    letter-spacing: 0.5px !important;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
+    box-shadow: 0 4px 18px rgba(0, 102, 255, 0.35), 0 0 12px rgba(0, 150, 255, 0.2) !important;
+    cursor: pointer;
+    text-transform: none;
+}
+.auth-submit-btn:hover {
+    background: linear-gradient(135deg, #1A8FFF, #3B7BFF) !important;
+    box-shadow: 0 0 25px rgba(0, 150, 255, 0.45), 0 8px 24px rgba(0, 102, 255, 0.4) !important;
+    transform: translateY(-2px) !important;
+}
+.auth-submit-btn:active {
+    transform: translateY(0px) !important;
+    box-shadow: 0 0 15px rgba(0, 150, 255, 0.35), 0 4px 12px rgba(0, 102, 255, 0.3) !important;
+}
+.auth-submit-btn:disabled,
+.auth-submit-btn.disabled,
+.auth-submit-btn[disabled] {
+    background: rgba(30, 100, 255, 0.45) !important;
+    border: 1px solid rgba(0, 180, 255, 0.35) !important;
+    color: rgba(255, 255, 255, 0.85) !important;
+    box-shadow: 0 2px 10px rgba(0, 102, 255, 0.15) !important;
+    cursor: not-allowed;
+    transform: none !important;
+    opacity: 1 !important;
+}

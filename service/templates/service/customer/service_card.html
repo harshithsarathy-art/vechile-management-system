@@ -1,0 +1,38 @@
+{% load static %}
+<div class="col-12 col-md-6 col-lg-4">
+  <div class="service-card glass">
+    <div class="card-header d-flex align-items-center justify-content-between">
+      <div class="vehicle-img">
+        {% if booking.vehicle.image %}
+          <img src="{{ booking.vehicle.image.url }}" alt="{{ booking.vehicle.brand }}" class="img-fluid rounded" />
+        {% else %}
+          <img src="{% static 'service/images/default_vehicle.png' %}" alt="Vehicle" class="img-fluid rounded" />
+        {% endif %}
+      </div>
+      <div class="booking-id badge bg-secondary">#{{ booking.id }}</div>
+    </div>
+    <div class="card-body">
+      <h5 class="card-title mb-2">{{ booking.vehicle.brand }} {{ booking.vehicle.model }}</h5>
+      <p class="mb-1"><strong>Service:</strong> {{ booking.service_type.name|default:"N/A" }}</p>
+      <p class="mb-1"><strong>Date:</strong> {{ booking.scheduled_date|date:"M d, Y" }} {{ booking.scheduled_time|time:"H:i" }}</p>
+      <p class="mb-1"><strong>Pickup:</strong> {{ booking.get_pickup_option_display }}</p>
+      <p class="mb-1"><strong>Amount:</strong> ₹{{ booking.cost|floatformat:2 }}</p>
+      <div class="badge-container mt-2">
+        <span class="badge status-badge {% if booking.status == 'pending' %}bg-warning{% elif booking.status == 'confirmed' %}bg-primary{% elif booking.status == 'in_progress' %}bg-info{% elif booking.status == 'completed' %}bg-success{% elif booking.status == 'cancelled' %}bg-danger{% endif %}">{{ booking.get_status_display }}</span>
+        <span class="badge payment-badge {% if booking.payment_status == 'success' %}bg-success{% elif booking.payment_status == 'unpaid' %}bg-warning{% elif booking.payment_status == 'refunded' %}bg-secondary{% endif %}">{{ booking.payment_status|title }}</span>
+      </div>
+    </div>
+    <div class="card-footer d-flex flex-wrap justify-content-between">
+       <a href="{% url 'tracker_view' booking.id %}" class="btn btn-sm btn-outline-primary btn-premium mb-1">Track Service</a>
+       <a href="{% url 'invoice_view' booking.id %}" class="btn btn-sm btn-outline-success btn-premium mb-1">View Invoice</a>
+       <a href="{% url 'download_invoice' booking.id %}" class="btn btn-sm btn-outline-secondary btn-premium mb-1">Download PDF</a>
+       <a href="{% url 'rebook_service' booking.id %}" class="btn btn-sm btn-outline-warning btn-premium mb-1">Rebook Service</a>
+      {% if booking.status == 'pending' %}
+        <form method="post" action="{% url 'cancel_booking' booking.id %}" class="d-inline">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-sm btn-outline-danger mb-1">Cancel</button>
+        </form>
+      {% endif %}
+    </div>
+  </div>
+</div>

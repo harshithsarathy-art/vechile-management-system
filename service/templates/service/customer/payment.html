@@ -1,0 +1,125 @@
+{% extends 'service/base.html' %}
+{% load static %}
+
+{% block title %}Payment | VelisCore{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center py-5 fade-in">
+    <div class="col-lg-6">
+        <div class="glass-panel text-center">
+            <h2 class="text-white mb-2">Secure Checkout</h2>
+            <p class="text-silver mb-4">Complete your payment for booking #{{ booking.id }}</p>
+            
+            <div class="mb-5">
+                <h1 class="display-3 fw-bold text-success">${{ booking.cost }}</h1>
+                <p class="text-silver">Total Amount Due</p>
+            </div>
+            
+            <form method="post" id="payment-form">
+                {% csrf_token %}
+                <div class="mb-4 text-start">
+                    <label class="form-label text-silver mb-3">Select Payment Method</label>
+                    <div class="row g-3">
+                        <div class="col-6">
+                            <input type="radio" class="btn-check" name="payment_method" id="card" value="credit_card" autocomplete="off" checked>
+                            <label class="btn btn-outline-premium w-100 py-3" for="card">
+                                <i class="fas fa-credit-card fs-4 d-block mb-2"></i>Card
+                            </label>
+                        </div>
+                        <div class="col-6">
+                            <input type="radio" class="btn-check" name="payment_method" id="upi" value="upi" autocomplete="off">
+                            <label class="btn btn-outline-premium w-100 py-3" for="upi">
+                                <i class="fas fa-mobile-alt fs-4 d-block mb-2"></i>UPI
+                            </label>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Mock Card Details -->
+                <div id="card-details" class="text-start mb-4 bg-dark p-3 rounded border border-secondary" style="display: block;">
+                    <div class="mb-3">
+                        <label class="form-label text-silver small">Card Number</label>
+                        <input type="text" class="form-control glass-input" placeholder="0000 0000 0000 0000">
+                    </div>
+                    <div class="row">
+                        <div class="col-6">
+                            <label class="form-label text-silver small">Expiry</label>
+                            <input type="text" class="form-control glass-input" placeholder="MM/YY">
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label text-silver small">CVV</label>
+                            <input type="text" class="form-control glass-input" placeholder="123">
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Mock UPI Details -->
+                <div id="upi-details" class="text-start mb-4 bg-dark p-3 rounded border border-secondary" style="display: none;">
+                    <div class="mb-3">
+                        <label class="form-label text-silver small">UPI ID</label>
+                        <input type="text" class="form-control glass-input" placeholder="username@upi">
+                    </div>
+                    <p class="text-muted small text-center"><i class="fas fa-info-circle me-1"></i>You will receive a payment request on your UPI app.</p>
+                </div>
+                
+                <button type="submit" class="btn btn-success w-100 py-3 fw-bold fs-5 shadow-lg" id="pay-btn">
+                    Pay ${{ booking.cost }} <i class="fas fa-lock ms-2"></i>
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Payment Success Overlay (Hidden by default) -->
+<div id="success-overlay" class="position-fixed top-0 start-0 w-100 h-100 bg-primary d-flex flex-column justify-content-center align-items-center" style="z-index: 9999; display: none !important;">
+    <div class="success-checkmark mb-4">
+        <div class="check-icon">
+            <span class="icon-line line-tip"></span>
+            <span class="icon-line line-long"></span>
+            <div class="icon-circle"></div>
+            <div class="icon-fix"></div>
+        </div>
+    </div>
+    <h2 class="text-white fade-in stagger-1">Payment Successful!</h2>
+    <p class="text-silver fade-in stagger-2">Redirecting to your invoice...</p>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const cardRadio = document.getElementById('card');
+    const upiRadio = document.getElementById('upi');
+    const cardDetails = document.getElementById('card-details');
+    const upiDetails = document.getElementById('upi-details');
+    const form = document.getElementById('payment-form');
+    const successOverlay = document.getElementById('success-overlay');
+    
+    cardRadio.addEventListener('change', () => {
+        cardDetails.style.display = 'block';
+        upiDetails.style.display = 'none';
+    });
+    
+    upiRadio.addEventListener('change', () => {
+        cardDetails.style.display = 'none';
+        upiDetails.style.display = 'block';
+    });
+    
+    form.addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        // Disable button
+        const btn = document.getElementById('pay-btn');
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing...';
+        btn.disabled = true;
+        
+        // Simulate network request
+        setTimeout(() => {
+            successOverlay.style.setProperty('display', 'flex', 'important');
+            // Actually submit form after showing success animation
+            setTimeout(() => {
+                form.submit();
+            }, 2500);
+        }, 1500);
+    });
+});
+</script>
+{% endblock %}

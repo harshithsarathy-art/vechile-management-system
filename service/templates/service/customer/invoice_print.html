@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Invoice #{{ booking.id }} | VelisCore</title>
+    <style>
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            margin: 0;
+            padding: 40px;
+            color: #333;
+            background: #f8f9fa;
+        }
+        .invoice-container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: #fff;
+            padding: 50px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            border-bottom: 2px solid #f0f0f0;
+            padding-bottom: 30px;
+            margin-bottom: 40px;
+        }
+        .brand {
+            font-size: 28px;
+            font-weight: 800;
+            color: #0066ff;
+            letter-spacing: -1px;
+            margin: 0;
+        }
+        .brand span {
+            color: #1a1a1a;
+        }
+        .invoice-title {
+            font-size: 24px;
+            color: #1a1a1a;
+            margin: 0 0 10px 0;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+        .invoice-details p {
+            margin: 4px 0;
+            color: #666;
+            font-size: 14px;
+        }
+        .info-section {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 40px;
+        }
+        .info-box {
+            width: 45%;
+        }
+        .info-title {
+            font-size: 12px;
+            text-transform: uppercase;
+            color: #999;
+            margin-bottom: 10px;
+            letter-spacing: 1px;
+        }
+        .info-box p {
+            margin: 4px 0;
+            color: #333;
+            font-size: 15px;
+            font-weight: 500;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 40px;
+        }
+        th, td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        th {
+            font-size: 12px;
+            text-transform: uppercase;
+            color: #999;
+            letter-spacing: 1px;
+            background: #fafafa;
+        }
+        td {
+            font-size: 15px;
+            color: #333;
+        }
+        .text-right {
+            text-align: right;
+        }
+        .total-section {
+            display: flex;
+            justify-content: flex-end;
+            margin-bottom: 50px;
+        }
+        .total-box {
+            width: 300px;
+            background: #fafafa;
+            padding: 20px;
+            border-radius: 8px;
+        }
+        .total-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-size: 14px;
+            color: #666;
+        }
+        .total-row.final {
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 2px solid #e0e0e0;
+            font-size: 18px;
+            font-weight: 700;
+            color: #1a1a1a;
+        }
+        .footer {
+            text-align: center;
+            color: #999;
+            font-size: 13px;
+            border-top: 1px solid #f0f0f0;
+            padding-top: 30px;
+        }
+        .print-btn {
+            display: block;
+            width: 200px;
+            margin: 0 auto 30px auto;
+            padding: 12px 20px;
+            background: #0066ff;
+            color: #fff;
+            text-align: center;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            font-size: 15px;
+            transition: background 0.2s;
+        }
+        .print-btn:hover {
+            background: #0052cc;
+        }
+        @media print {
+            body {
+                background: #fff;
+                padding: 0;
+            }
+            .invoice-container {
+                box-shadow: none;
+                padding: 0;
+            }
+            .print-btn {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <button class="print-btn" onclick="window.print()">Print / Save PDF</button>
+
+    <div class="invoice-container">
+        <div class="header">
+            <div>
+                <h1 class="brand">Velis<span>Core</span></h1>
+                <p style="color: #666; font-size: 14px; margin-top: 5px;">Premium Vehicle Management</p>
+            </div>
+            <div class="invoice-details text-right">
+                <h2 class="invoice-title">Invoice</h2>
+                <p><strong>Invoice No:</strong> #INV-{{ booking.id }}{{ booking.created_at|date:"ymd" }}</p>
+                <p><strong>Booking ID:</strong> #{{ booking.id }}</p>
+                <p><strong>Date:</strong> {% now "d M Y" %}</p>
+            </div>
+        </div>
+
+        <div class="info-section">
+            <div class="info-box">
+                <div class="info-title">Billed To:</div>
+                <p>{{ booking.user.full_name|default:booking.user.username }}</p>
+                <p style="color: #666; font-weight: normal;">{{ booking.user.email }}</p>
+                <p style="color: #666; font-weight: normal;">{{ booking.user.phone|default:"Phone not provided" }}</p>
+            </div>
+            <div class="info-box">
+                <div class="info-title">Vehicle Details:</div>
+                <p>{{ booking.vehicle.brand }} {{ booking.vehicle.model }}</p>
+                <p style="color: #666; font-weight: normal;">Reg: {{ booking.vehicle.vehicle_number }}</p>
+                <p style="color: #666; font-weight: normal;">Fuel: {{ booking.vehicle.fuel_type }}</p>
+            </div>
+        </div>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Description</th>
+                    <th>Date Serviced</th>
+                    <th class="text-right">Amount</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>
+                        <strong>{{ booking.service_type.name }}</strong><br>
+                        <span style="font-size: 13px; color: #666;">
+                            Priority: {{ booking.priority|title }} | 
+                            Pickup: {% if booking.pickup_option == 'center' %}Self Drop{% else %}Doorstep Pickup{% endif %}
+                        </span>
+                    </td>
+                    <td>{{ booking.scheduled_date|date:"d M Y" }}</td>
+                    <td class="text-right">₹{{ booking.final_price|default:booking.cost|floatformat:2 }}</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <div class="total-section">
+            <div class="total-box">
+                <div class="total-row">
+                    <span>Subtotal:</span>
+                    <span>₹{{ booking.final_price|default:booking.cost|floatformat:2 }}</span>
+                </div>
+                <div class="total-row">
+                    <span>Tax (0%):</span>
+                    <span>₹0.00</span>
+                </div>
+                <div class="total-row final">
+                    <span>Total Paid:</span>
+                    <span>₹{{ booking.final_price|default:booking.cost|floatformat:2 }}</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>Thank you for choosing VelisCore. We appreciate your business.</p>
+            <p style="margin-top: 5px;">If you have any questions concerning this invoice, please contact support@veliscore.com</p>
+        </div>
+    </div>
+
+</body>
+</html>

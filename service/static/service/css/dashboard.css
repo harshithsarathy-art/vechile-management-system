@@ -1,0 +1,513 @@
+/* dashboard.css - premium luxury dashboard additions */
+
+:root {
+  --neon-blue: #0066ff;
+  --neon-glow: rgba(0, 102, 255, 0.4);
+  --neon-cyan: #00f2fe;
+  --glass-card-bg: rgba(10, 16, 36, 0.65);
+  --glass-panel-bg: rgba(8, 14, 32, 0.85);
+  --card-border-glow: rgba(0, 102, 255, 0.2);
+}
+
+/* Base dashboard layouts */
+.dashboard-container {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+}
+
+/* Premium Glass Panel Overrides */
+.dashboard-glass-panel {
+  background: var(--glass-panel-bg);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  border-radius: 20px;
+  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5), inset 0 1px 1px rgba(255, 255, 255, 0.1);
+  padding: 1.75rem;
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+  overflow: hidden;
+}
+
+.dashboard-glass-panel::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -50%;
+  width: 200%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.01), transparent);
+  transform: skewX(-25deg);
+  pointer-events: none;
+  transition: 0.75s;
+}
+
+.dashboard-glass-panel:hover::after {
+  left: 125%;
+}
+
+/* KPI Card Grid and styling */
+.kpi-card {
+  background: linear-gradient(135deg, rgba(12, 20, 48, 0.8) 0%, rgba(6, 8, 20, 0.9) 100%);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(0, 102, 255, 0.12);
+  border-radius: 18px;
+  padding: 1.5rem;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+  transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+  overflow: hidden;
+}
+
+.kpi-card:hover {
+  transform: translateY(-5px);
+  border-color: var(--neon-blue);
+  box-shadow: 0 12px 30px rgba(0, 102, 255, 0.25), 0 0 15px rgba(0, 242, 254, 0.1);
+}
+
+.kpi-icon-wrapper {
+  width: 54px;
+  height: 54px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+  background: rgba(0, 102, 255, 0.15);
+  color: var(--neon-cyan);
+  border: 1px solid rgba(0, 102, 255, 0.25);
+  box-shadow: 0 0 15px rgba(0, 102, 255, 0.1);
+  transition: all 0.3s ease;
+}
+
+.kpi-card:hover .kpi-icon-wrapper {
+  background: var(--neon-blue);
+  color: #fff;
+  box-shadow: 0 0 20px rgba(0, 102, 255, 0.6);
+  border-color: var(--neon-cyan);
+}
+
+/* Quick Action Buttons */
+.action-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+}
+
+.action-card {
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 14px;
+  padding: 1.25rem 1rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  text-align: center;
+  color: #fff;
+}
+
+.action-card i {
+  font-size: 1.75rem;
+  color: var(--neon-cyan);
+  transition: all 0.3s ease;
+}
+
+.action-card span {
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+
+.action-card:hover {
+  background: rgba(0, 102, 255, 0.08);
+  border-color: var(--neon-blue);
+  box-shadow: 0 5px 15px rgba(0, 102, 255, 0.15);
+  transform: translateY(-2px);
+}
+
+.action-card:hover i {
+  transform: scale(1.15);
+  text-shadow: 0 0 10px rgba(0, 242, 254, 0.6);
+}
+
+/* Garage Section */
+.vehicle-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.25rem;
+}
+
+@media (min-width: 768px) {
+  .vehicle-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.vehicle-premium-card {
+  background: linear-gradient(145deg, rgba(15, 22, 42, 0.6) 0%, rgba(6, 8, 20, 0.8) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 18px;
+  overflow: hidden;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+}
+
+.vehicle-premium-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(0, 102, 255, 0.3);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.4), 0 0 15px rgba(0, 102, 255, 0.1);
+}
+
+.vehicle-img-wrapper {
+  width: 100%;
+  height: 150px;
+  position: relative;
+  overflow: hidden;
+  background: #080d22;
+}
+
+.vehicle-img-wrapper img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.5s ease;
+}
+
+.vehicle-premium-card:hover .vehicle-img-wrapper img {
+  transform: scale(1.08);
+}
+
+.vehicle-img-placeholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at center, rgba(0, 102, 255, 0.15) 0%, #060813 100%);
+  color: var(--neon-cyan);
+  font-size: 2.75rem;
+}
+
+.vehicle-card-body {
+  padding: 1.25rem;
+  flex-grow: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.vehicle-card-specs {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.75rem;
+  background: rgba(255,255,255,0.02);
+  padding: 0.75rem;
+  border-radius: 12px;
+  border: 1px solid rgba(255,255,255,0.03);
+}
+
+.spec-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.spec-label {
+  font-size: 0.7rem;
+  color: var(--silver);
+  opacity: 0.6;
+  text-transform: uppercase;
+}
+
+.spec-val {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #fff;
+}
+
+/* Timeline Layout */
+.timeline-flow {
+  position: relative;
+  padding-left: 24px;
+}
+
+.timeline-flow::before {
+  content: '';
+  position: absolute;
+  left: 6px;
+  top: 6px;
+  bottom: 6px;
+  width: 2px;
+  background: rgba(0, 102, 255, 0.18);
+}
+
+.timeline-item {
+  position: relative;
+  padding-bottom: 1.5rem;
+}
+
+.timeline-item:last-child {
+  padding-bottom: 0;
+}
+
+.timeline-dot {
+  position: absolute;
+  left: -23px;
+  top: 5px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--neon-blue);
+  box-shadow: 0 0 10px var(--neon-blue);
+  border: 2px solid var(--primary);
+  transition: all 0.3s ease;
+}
+
+.timeline-item:hover .timeline-dot {
+  background: var(--neon-cyan);
+  box-shadow: 0 0 14px var(--neon-cyan);
+  transform: scale(1.2);
+}
+
+.timeline-content {
+  background: rgba(255,255,255,0.02);
+  border: 1px solid rgba(255,255,255,0.04);
+  border-radius: 12px;
+  padding: 0.85rem 1rem;
+  transition: all 0.3s ease;
+}
+
+.timeline-item:hover .timeline-content {
+  background: rgba(0, 102, 255, 0.04);
+  border-color: rgba(0, 102, 255, 0.15);
+}
+
+/* Notifications Styling */
+.notifications-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  max-height: 380px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.notification-item {
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid rgba(255, 255, 255, 0.04);
+  border-radius: 12px;
+  padding: 1rem;
+  display: flex;
+  gap: 1rem;
+  transition: all 0.3s ease;
+}
+
+.notification-item:hover {
+  background: rgba(0, 102, 255, 0.04);
+  border-color: rgba(0, 102, 255, 0.15);
+  transform: translateX(4px);
+}
+
+.notification-item.unread {
+  border-left: 3px solid var(--neon-blue);
+  background: rgba(0, 102, 255, 0.02);
+}
+
+.notification-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.05rem;
+  flex-shrink: 0;
+}
+
+.notification-icon.info { background: rgba(0, 102, 255, 0.1); color: var(--neon-cyan); }
+.notification-icon.success { background: rgba(16, 185, 129, 0.1); color: var(--success); }
+.notification-icon.warning { background: rgba(245, 158, 11, 0.1); color: var(--warning); }
+.notification-icon.error { background: rgba(239, 68, 68, 0.1); color: var(--danger); }
+
+/* Compact Stats Grid */
+.stats-mini-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1rem;
+}
+
+.stat-mini-card {
+  background: rgba(255,255,255,0.02);
+  border: 1px solid rgba(255,255,255,0.04);
+  border-radius: 14px;
+  padding: 1rem;
+  text-align: center;
+  transition: all 0.3s ease;
+}
+
+.stat-mini-card:hover {
+  background: rgba(0, 102, 255, 0.03);
+  border-color: rgba(0, 102, 255, 0.1);
+  transform: translateY(-2px);
+}
+
+/* Empty Analytics fallback */
+.empty-analytics {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 250px;
+  border: 1px dashed rgba(255, 255, 255, 0.1);
+  border-radius: 14px;
+  padding: 2rem;
+  color: var(--silver);
+  opacity: 0.7;
+}
+
+/* Button style extensions */
+.btn-premium-cyan {
+  background: linear-gradient(135deg, var(--neon-cyan), #0099ff);
+  color: #03050a;
+  border: none;
+  font-weight: 700;
+  box-shadow: 0 4px 15px rgba(0, 242, 254, 0.3);
+}
+
+.btn-premium-cyan:hover {
+  background: linear-gradient(135deg, #00f2fe, #33c7ff);
+  box-shadow: 0 8px 25px rgba(0, 242, 254, 0.5);
+  transform: translateY(-2px);
+  color: #03050a;
+}
+
+/* ---------- Premium Recent Bookings ---------- */
+
+/* Glass card for each recent booking */
+.recent-card.glass {
+  background: var(--glass-card-bg);
+  backdrop-filter: blur(15px);
+  -webkit-backdrop-filter: blur(15px);
+  border: 1px solid var(--card-border-glow);
+  border-radius: 18px;
+  box-shadow: 0 12px 30px rgba(0,0,0,0.45), 0 0 12px var(--neon-glow);
+  padding: 1.5rem;
+  transition: transform 0.35s cubic-bezier(0.4,0,0.2,1), box-shadow 0.35s;
+  position: relative;
+  overflow: hidden;
+}
+.recent-card.glass:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 18px 35px rgba(0,0,0,0.55), 0 0 18px var(--neon-glow);
+}
+
+/* Left side image thumbnail */
+.recent-card .card-header .vehicle-img-thumb {
+  width: 48px;
+  height: 48px;
+  border-radius: 8px;
+  overflow: hidden;
+  flex-shrink: 0;
+  margin-right: 0.75rem;
+}
+.recent-card .card-header .vehicle-img-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.4s ease;
+}
+.recent-card:hover .card-header .vehicle-img-thumb img {
+  transform: scale(1.08);
+}
+
+/* Badge for booking ID */
+.recent-card .card-header .booking-id-badge {
+  background: rgba(0,102,255,0.15);
+  color: var(--neon-cyan);
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 0.35rem 0.6rem;
+  border-radius: 12px;
+  margin-right: 0.5rem;
+  border: 1px solid rgba(0,102,255,0.25);
+}
+
+/* Status badges with glow */
+.status-badge {
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 0.35rem 0.7rem;
+  border-radius: 12px;
+  text-transform: capitalize;
+}
+.status-badge.status-confirmed {
+  background: rgba(16,185,129,0.15);
+  color: #10b981;
+  box-shadow: 0 0 8px rgba(16,185,129,0.4);
+}
+.status-badge.status-pending {
+  background: rgba(245,158,11,0.15);
+  color: #f59e0b;
+  box-shadow: 0 0 8px rgba(245,158,11,0.4);
+}
+.status-badge.status-cancelled {
+  background: rgba(239,68,68,0.15);
+  color: #ef4444;
+  box-shadow: 0 0 8px rgba(239,68,68,0.4);
+}
+.status-badge.status-completed {
+  background: rgba(0,242,254,0.15);
+  color: var(--neon-cyan);
+  box-shadow: 0 0 8px var(--neon-glow);
+}
+
+/* Card body typography */
+.recent-card .card-body h6 {
+  font-size: 1.1rem;
+  margin-bottom: 0.4rem;
+  color: #fff;
+}
+.recent-card .card-body p {
+  margin: 0.25rem 0;
+  font-size: 0.85rem;
+  color: #c0c7d1;
+}
+.recent-card .card-body p .text-cyan {
+  color: var(--neon-cyan);
+}
+.recent-card .card-body p .text-success {
+  color: #10b981;
+}
+
+/* Footer action buttons */
+.recent-card .card-footer .btn {
+  font-size: 0.78rem;
+  font-weight: 600;
+  border-radius: 12px;
+  padding: 0.45rem 0.8rem;
+  min-width: 80px;
+  transition: background 0.3s, transform 0.2s;
+}
+.recent-card .card-footer .btn:hover {
+  transform: translateY(-2px);
+}
+
+/* Responsive adjustments */
+@media (max-width: 576px) {
+  .recent-card .card-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .recent-card .card-header .vehicle-img-thumb {
+    margin-bottom: 0.5rem;
+  }
+}
+/* End of Premium Recent Bookings */

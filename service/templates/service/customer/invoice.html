@@ -1,0 +1,184 @@
+{% extends 'service/base.html' %}
+{% load static %}
+
+{% block title %}Invoice | VelisCore{% endblock %}
+
+{% block content %}
+<div class="invoice-page d-flex justify-content-center py-5 fade-in">
+  <div class="col-lg-9">
+    <!-- Header with branding and status -->
+    <div class="invoice-header d-flex justify-content-between align-items-center mb-4">
+      <div class="d-flex align-items-center">
+        <h2 class="fw-bold text-white mb-0"><i class="fas fa-file-invoice-dollar text-accent me-2"></i>Invoice</h2>
+      </div>
+      <div class="text-end">
+        <h5 class="text-uppercase text-muted mb-1">Invoice #{{ invoice.invoice_number|default:"PENDING" }}</h5>
+        <p class="mb-0 fw-bold text-white">{{ invoice.generated_at|date:"M d, Y"|default:booking.created_at|date:"M d, Y" }}</p>
+        <span class="status-badge {% if booking.payment_status == 'paid' %}status-paid{% elif booking.payment_status == 'pending' %}status-pending{% else %}status-failed{% endif %}">{{ booking.payment_status|upper }}</span>
+      </div>
+    </div>
+    <!-- Main invoice content -->
+    <div class="glass-panel invoice-panel p-5">
+      <!-- Customer & Vehicle Details -->
+      <div class="row mb-5">
+        <div class="col-sm-6">
+          <h6 class="text-uppercase text-muted small fw-bold mb-2">Billed To:</h6>
+          <p class="mb-0 fw-bold text-white">{{ user.full_name|default:user.username }}</p>
+          <p class="mb-0 text-muted text-white-70">{{ user.email }}</p>
+          <p class="mb-0 text-muted text-white-70">{{ user.phone|default:"" }}</p>
+        </div>
+        <div class="col-sm-6 text-end">
+          <h6 class="text-uppercase text-muted small fw-bold mb-2">Vehicle Details:</h6>
+          <p class="mb-0 fw-bold text-white">{{ booking.vehicle.brand }} {{ booking.vehicle.model }}</p>
+          <p class="mb-0 text-muted text-white-70">Reg No: {{ booking.vehicle.vehicle_number }}</p>
+        </div>
+      </div>
+      <!-- Service Items Table -->
+      <div class="table-responsive mb-5">
+        <table class="table table-borderless text-white">
+          <thead class="bg-transparent">
+            <tr>
+              <th class="py-3 text-white-70">Description</th>
+              <th class="text-end py-3 text-white-70">Amount</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="border-bottom border-dark-25">
+              <td class="py-3">
+                <strong class="text-white">{{ booking.service_type.name }}</strong>
+                <p class="text-muted small mb-0 mt-1 text-white-50">Scheduled for: {{ booking.scheduled_date }}</p>
+                {% if booking.additional_notes %}
+                <p class="text-muted small mb-0 mt-1 text-white-50">Notes: {{ booking.additional_notes }}</p>
+                {% endif %}
+              </td>
+              <td class="text-end py-3 fw-bold text-white">₹{{ booking.cost }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <!-- Payment Summary -->
+      <div class="row justify-content-end mb-4">
+        <div class="col-sm-5">
+          <table class="table table-borderless text-white">
+            <tr>
+              <td class="fw-bold">Subtotal:</td>
+              <td class="text-end">₹{{ booking.cost }}</td>
+            </tr>
+            <tr>
+              <td class="fw-bold">Tax (0%):</td>
+              <td class="text-end">₹0.00</td>
+            </tr>
+            <tr class="border-top border-dark">
+              <td class="fw-bold fs-5">Total Paid:</td>
+              <td class="text-end fs-5 fw-bold text-success">₹{{ booking.cost }}</td>
+            </tr>
+          </table>
+        </div>
+      </div>
+      <!-- Action Buttons -->
+      <div class="d-flex justify-content-end gap-3">
+        <button class="btn btn-outline-premium" onclick="window.print()"><i class="fas fa-print me-2"></i>Print / Save PDF</button>
+        <a href="{% url 'customer_dashboard' %}" class="btn btn-premium-cyan"><i class="fas fa-arrow-left me-2"></i>Back to Dashboard</a>
+      </div>
+      <!-- Footer -->
+      <div class="text-center mt-5 pt-4 border-top">
+        <p class="text-muted small mb-0">Thank you for choosing VelisCore. Drive safely!</p>
+      </div>
+    </div>
+  </div>
+</div>
+    <div class="col-lg-8">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2 class="fw-bold"><i class="fas fa-file-invoice-dollar text-accent me-2"></i>Invoice Details</h2>
+            <button class="btn btn-outline-premium" onclick="window.print()"><i class="fas fa-print me-2"></i>Print / Save PDF</button>
+        </div>
+        
+        <div class="glass-panel bg-white text-dark p-5" id="printable-invoice">
+            <!-- Header -->
+            <div class="row mb-5 border-bottom pb-4">
+                <div class="col-sm-6">
+                    <h3 class="fw-bold text-primary mb-0">Velis<span class="text-info">Core</span></h3>
+                    <p class="text-muted small">Premium Vehicle Services</p>
+                </div>
+                <div class="col-sm-6 text-end">
+                    <h4 class="text-uppercase text-muted mb-1">Invoice</h4>
+                    <p class="mb-0 fw-bold">#{{ invoice.invoice_number|default:"PENDING" }}</p>
+                    <p class="text-muted small">Date: {{ invoice.generated_at|date:"M d, Y"|default:booking.created_at|date:"M d, Y" }}</p>
+                </div>
+            </div>
+            
+            <!-- Customer & Vehicle Details -->
+            <div class="row mb-5">
+                <div class="col-sm-6">
+                    <h6 class="text-uppercase text-muted small fw-bold">Billed To:</h6>
+                    <p class="mb-0 fw-bold">{{ user.full_name|default:user.username }}</p>
+                    <p class="mb-0 text-muted">{{ user.email }}</p>
+                    <p class="mb-0 text-muted">{{ user.phone|default:"" }}</p>
+                </div>
+                <div class="col-sm-6 text-end">
+                    <h6 class="text-uppercase text-muted small fw-bold">Vehicle Details:</h6>
+                    <p class="mb-0 fw-bold">{{ booking.vehicle.brand }} {{ booking.vehicle.model }}</p>
+                    <p class="mb-0 text-muted">Reg No: {{ booking.vehicle.vehicle_number }}</p>
+                </div>
+            </div>
+            
+            <!-- Service Items -->
+            <div class="table-responsive mb-5">
+                <table class="table table-striped table-borderless">
+                    <thead class="bg-light">
+                        <tr>
+                            <th class="py-3">Description</th>
+                            <th class="text-end py-3">Amount</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td class="py-3">
+                                <strong>{{ booking.service_type.name }}</strong>
+                                <p class="text-muted small mb-0 mt-1">Scheduled for: {{ booking.scheduled_date }}</p>
+                                {% if booking.additional_notes %}
+                                <p class="text-muted small mb-0 mt-1">Notes: {{ booking.additional_notes }}</p>
+                                {% endif %}
+                            </td>
+                            <td class="text-end py-3 fw-bold">${{ booking.cost }}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            
+            <!-- Total -->
+            <div class="row justify-content-end">
+                <div class="col-sm-5">
+                    <table class="table table-borderless">
+                        <tr>
+                            <td class="fw-bold">Subtotal:</td>
+                            <td class="text-end">${{ booking.cost }}</td>
+                        </tr>
+                        <tr>
+                            <td class="fw-bold">Tax (0%):</td>
+                            <td class="text-end">$0.00</td>
+                        </tr>
+                        <tr class="border-top border-dark">
+                            <td class="fw-bold fs-5">Total Paid:</td>
+                            <td class="text-end fs-5 fw-bold text-success">${{ booking.cost }}</td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+            
+            <!-- Footer -->
+            <div class="text-center mt-5 pt-4 border-top">
+                <p class="text-muted small mb-0">Thank you for choosing VelisCore. Drive safely!</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+@media print {
+    body * { visibility: hidden; }
+    #printable-invoice, #printable-invoice * { visibility: visible; }
+    #printable-invoice { position: absolute; left: 0; top: 0; width: 100%; }
+}
+</style>
+{% endblock %}

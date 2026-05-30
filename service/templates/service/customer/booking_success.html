@@ -1,0 +1,59 @@
+{% extends 'service/base.html' %}
+{% load static %}
+
+{% block title %}Booking Confirmed | VelisCore{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'service/css/booking.css' %}?v=1.0">
+{% endblock %}
+
+{% block content %}
+<div class="fade-in d-flex align-items-center justify-content-center" style="min-height: 70vh;">
+  <div class="success-container">
+    
+    <div class="success-icon-wrapper">
+      <i class="fas fa-check"></i>
+    </div>
+    
+    <h2 class="text-white fw-bold mb-2">Booking Confirmed!</h2>
+    <p class="text-silver mb-0" style="opacity: 0.8; font-size: 1.1rem;">
+      Your service request for <strong>{{ booking.vehicle.brand }} {{ booking.vehicle.model }}</strong> has been received.
+    </p>
+    <p class="text-silver mt-1" style="font-size: 0.95rem;">Our service team will contact you shortly.</p>
+    
+    <div class="success-details shadow-sm">
+      <div class="row">
+        <div class="col-sm-6 mb-3">
+          <div class="text-silver small text-uppercase mb-1" style="letter-spacing: 1px;">Service</div>
+          <div class="text-white fw-semibold">{{ booking.service_type.name }}</div>
+        </div>
+        <div class="col-sm-6 mb-3">
+          <div class="text-silver small text-uppercase mb-1" style="letter-spacing: 1px;">Schedule</div>
+          <div class="text-white fw-semibold">{{ booking.scheduled_date|date:"d M Y" }} at {{ booking.scheduled_time|time:"h:i A" }}</div>
+        </div>
+        <div class="col-sm-6 mb-3">
+          <div class="text-silver small text-uppercase mb-1" style="letter-spacing: 1px;">Estimated Total</div>
+          <div class="text-info fw-bold fs-5">₹{{ booking.cost|floatformat:0 }}</div>
+        </div>
+        <div class="col-sm-6 mb-3">
+          <div class="text-silver small text-uppercase mb-1" style="letter-spacing: 1px;">Status</div>
+          <div><span class="badge bg-warning text-dark px-3 py-2 rounded-pill fw-semibold"><i class="fas fa-clock me-1"></i> Pending Approval</span></div>
+        </div>
+      </div>
+    </div>
+    
+    <div class="d-flex flex-column flex-sm-row justify-content-center gap-3 mt-5">
+      <a href="{% url 'service_history' %}" class="btn btn-premium px-4 py-2 d-flex align-items-center justify-content-center gap-2">
+        <i class="fas fa-list"></i> View Service History
+      </a>
+      <a href="{% url 'book_service' %}" class="btn btn-outline-secondary px-4 py-2 d-flex align-items-center justify-content-center gap-2 rounded-3" style="color: #c0c7d1; border-color: rgba(255,255,255,0.15);">
+        <i class="fas fa-plus"></i> Book Another
+      </a>
+      <a href="{% url 'customer_dashboard' %}" class="btn btn-outline-secondary px-4 py-2 d-flex align-items-center justify-content-center gap-2 rounded-3" style="color: #c0c7d1; border-color: rgba(255,255,255,0.15);">
+        <i class="fas fa-home"></i> Dashboard
+      </a>
+    </div>
+    
+  </div>
+</div>
+{% endblock %}

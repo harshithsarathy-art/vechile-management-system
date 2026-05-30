@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}VelisCore Operations{% endblock %}</title>
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@500;600;700&family=Orbitron:wght@500;700&display=swap" rel="stylesheet">
+    
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Custom CSS -->
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'service/css/base.css' %}">
+    <link rel="stylesheet" href="{% static 'service/css/animations.css' %}">
+    {% block extra_css %}{% endblock %}
+</head>
+<body class="{% block extra_body_class %}{% endblock %}">
+    <!-- Page Loader -->
+    <div class="loader-wrapper">
+        <div class="loader"></div>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div class="toast-container position-fixed top-0 end-0 p-3" style="z-index: 1055;">
+        {% if messages %}
+            {% for message in messages %}
+                <div class="toast align-items-center border-0 mb-2 {% if message.tags == 'error' %}border-danger{% elif message.tags == 'success' %}border-success{% else %}border-info{% endif %}" role="alert" aria-live="assertive" aria-atomic="true">
+                    <div class="d-flex">
+                        <div class="toast-body">
+                            <i class="fas {% if message.tags == 'success' %}fa-check-circle text-success{% elif message.tags == 'error' %}fa-exclamation-circle text-danger{% else %}fa-info-circle text-info{% endif %} me-2"></i>
+                            {{ message }}
+                        </div>
+                        <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+                    </div>
+                </div>
+            {% endfor %}
+        {% endif %}
+    </div>
+
+    <nav class="navbar navbar-expand-lg premium-navbar sticky-top">
+        <div class="container-fluid px-4">
+            <a class="navbar-brand d-flex align-items-center" href="{% url 'home' %}">
+                <i class="fas fa-layer-group text-accent fs-3 me-2 pulse-glow"></i>
+                <span>Velis<span style="color: var(--accent);">Core</span></span>
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <i class="fas fa-bars text-white"></i>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto align-items-center">
+                    {% if user.is_authenticated %}
+                        <li class="nav-item position-relative me-3">
+                            <a class="nav-link" href="{% url 'notifications' %}">
+                                <i class="fas fa-bell fs-5"></i>
+                                <!-- If unread notifications > 0 -->
+                                <span class="position-absolute top-0 start-100 translate-middle p-1 bg-danger border border-light rounded-circle">
+                                    <span class="visually-hidden">New alerts</span>
+                                </span>
+                            </a>
+                        </li>
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle d-flex align-items-center" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown">
+                                {% if user.profile_image %}
+                                    <img src="{{ user.profile_image.url }}" alt="Avatar" class="rounded-circle me-2" width="32" height="32" style="object-fit: cover;">
+                                {% else %}
+                                    <div class="rounded-circle bg-secondary d-flex justify-content-center align-items-center me-2" style="width: 32px; height: 32px;">
+                                        <i class="fas fa-user text-white"></i>
+                                    </div>
+                                {% endif %}
+                                {{ user.username }}
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end glass-panel border-0 p-2 shadow" style="min-width: 200px;">
+                                <li><a class="dropdown-item text-white py-2 rounded mb-1" href="{% url 'profile' %}"><i class="fas fa-user-circle me-2 text-accent"></i> My Profile</a></li>
+                                <li><a class="dropdown-item text-white py-2 rounded mb-1" href="{% url 'customer_dashboard' %}"><i class="fas fa-th-large me-2 text-accent"></i> Dashboard</a></li>
+                                <li><hr class="dropdown-divider border-secondary"></li>
+                                <li>
+                                    <a class="dropdown-item text-danger py-2 rounded" href="{% url 'logout' %}"><i class="fas fa-sign-out-alt me-2"></i> Logout</a>
+                                </li>
+                            </ul>
+                        </li>
+                    {% else %}
+                        <li class="nav-item"><a class="nav-link" href="{% url 'login' %}">Sign In</a></li>
+                        <li class="nav-item ms-2"><a class="btn btn-premium" href="{% url 'register' %}">Get Started</a></li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container-fluid">
+        <div class="row">
+            {% if user.is_authenticated %}
+                <!-- Sidebar -->
+                <nav class="col-md-3 col-lg-2 d-md-block premium-sidebar collapse" id="sidebarMenu">
+                    <div class="position-sticky pt-4">
+                        {% if user.role == 'customer' %}
+                            <ul class="nav flex-column gap-2">
+                                <li class="nav-item">
+                                    <a class="sidebar-link {% if request.resolver_match.url_name == 'customer_dashboard' %}active{% endif %}" href="{% url 'customer_dashboard' %}">
+                                        <i class="fas fa-th-large w-20px"></i> Dashboard
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="sidebar-link {% if request.resolver_match.url_name == 'vehicle_list' %}active{% endif %}" href="{% url 'vehicle_list' %}">
+                                        <i class="fas fa-car w-20px"></i> My Vehicles
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="sidebar-link {% if request.resolver_match.url_name == 'book_service' %}active{% endif %}" href="{% url 'book_service' %}">
+                                        <i class="fas fa-tools w-20px"></i> Book Service
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="sidebar-link {% if request.resolver_match.url_name == 'service_history' %}active{% endif %}" href="{% url 'service_history' %}">
+                                        <i class="fas fa-history w-20px"></i> Service History
+                                    </a>
+                                </li>
+                            </ul>
+                        {% elif user.role == 'admin' or user.is_staff %}
+                            <ul class="nav flex-column gap-2">
+                                <li class="nav-item">
+                                    <a class="sidebar-link {% if request.resolver_match.url_name == 'admin_dashboard' %}active{% endif %}" href="{% url 'admin_dashboard' %}">
+                                        <i class="fas fa-chart-line w-20px"></i> Dashboard
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="sidebar-link {% if request.resolver_match.url_name == 'admin_users' %}active{% endif %}" href="{% url 'admin_users' %}">
+                                        <i class="fas fa-users w-20px"></i> Customers
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="sidebar-link {% if request.resolver_match.url_name == 'admin_vehicles' %}active{% endif %}" href="{% url 'admin_vehicles' %}">
+                                        <i class="fas fa-car w-20px"></i> Vehicles
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="sidebar-link {% if request.resolver_match.url_name == 'admin_bookings' %}active{% endif %}" href="{% url 'admin_bookings' %}">
+                                        <i class="fas fa-calendar-alt w-20px"></i> Bookings
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="sidebar-link {% if request.resolver_match.url_name == 'admin_payments' %}active{% endif %}" href="{% url 'admin_payments' %}">
+                                        <i class="fas fa-credit-card w-20px"></i> Payments
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="sidebar-link {% if request.resolver_match.url_name == 'admin_invoices' %}active{% endif %}" href="{% url 'admin_invoices' %}">
+                                        <i class="fas fa-file-invoice-dollar w-20px"></i> Invoices
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="sidebar-link {% if request.resolver_match.url_name == 'admin_notifications' %}active{% endif %}" href="{% url 'admin_notifications' %}">
+                                        <i class="fas fa-bell w-20px"></i> Notifications
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="sidebar-link {% if request.resolver_match.url_name == 'admin_reports' %}active{% endif %}" href="{% url 'admin_reports' %}">
+                                        <i class="fas fa-chart-bar w-20px"></i> Reports
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="sidebar-link {% if request.resolver_match.url_name == 'admin_settings' %}active{% endif %}" href="{% url 'admin_settings' %}">
+                                        <i class="fas fa-cog w-20px"></i> Settings
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="sidebar-link text-danger" href="{% url 'logout' %}">
+                                        <i class="fas fa-sign-out-alt w-20px"></i> Logout
+                                    </a>
+                                </li>
+                            </ul>
+                        {% endif %}
+                    </div>
+                </nav>
+            {% endif %}
+
+            <!-- Main Content -->
+            <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4 py-4 {% if not user.is_authenticated %}col-md-12 col-lg-12 mx-auto{% endif %}">
+                {% block content %}{% endblock %}
+            </main>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- GSAP for animations -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <!-- Custom JS -->
+    <script src="{% static 'service/js/main.js' %}"></script>
+    {% block extra_js %}{% endblock %}
+    
+    <style>
+        /* Temp fix for dropdown hover */
+        .dropdown-item:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+        .w-20px { width: 20px; text-align: center; }
+    </style>
+</body>
+</html>

@@ -1,0 +1,112 @@
+{% extends 'service/base.html' %}
+{% load static %}
+
+{% block title %}Login | VelisCore{% endblock %}
+
+{% block extra_body_class %}auth-page-body login-page{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'service/css/auth.css' %}?v=5.0">
+{% endblock %}
+
+{% block content %}
+<div class="login-split">
+  <!-- PURE CSS Ambient animations & streak -->
+  <div class="light-streak"></div>
+  <div class="glow-orb"></div>
+  <div class="particles-container"></div>
+  
+  <!-- Small premium brand logo top-left -->
+  <div class="brand-logo">
+    <i class="fas fa-layer-group text-accent me-2"></i>
+    <span>Velis<span class="text-accent">Core</span></span>
+  </div>
+
+  <!-- LEFT COLUMN (55%): Vector illustration + Typography -->
+  <div class="left">
+    <!-- Inline SVG car silhouette & rotating diagnostics -->
+    <div class="car-visual-container">
+      <svg viewBox="0 0 800 500" class="hero-svg-car" xmlns="http://www.w3.org/2000/svg">
+        {% include 'service/auth/hero_svg.html' %}
+      </svg>
+    </div>
+
+    <div class="left-content">
+      <h1 class="hero-title">Smart Vehicle <br>Management System</h1>
+      <p class="hero-subtitle">Track servicing, maintenance, diagnostics, payments and vehicle history intelligently.</p>
+    </div>
+  </div>
+  
+  <!-- RIGHT COLUMN (45%): Center Aligned Form Card -->
+  <div class="right">
+    <div class="login-card fade-in">
+      <div class="text-center mb-4">
+        <i class="fas fa-car text-accent mb-3 pulse-glow" style="font-size: 2.25rem;"></i>
+        <h2 class="text-white fw-bold h3" style="font-family: 'Poppins', sans-serif; letter-spacing: -0.5px;">Welcome Back</h2>
+        <p class="text-silver small">Access your premium vehicle portal</p>
+      </div>
+      
+      <form method="post" action="{% url 'login' %}" novalidate>
+        {% csrf_token %}
+        
+        {% if messages %}
+          {% for message in messages %}
+            <div class="alert alert-danger mb-4" style="background: rgba(255,61,87,0.12); border: 1px solid rgb(255, 61, 87); color: white; border-radius: 12px; font-size: 0.85rem; padding: 12px; margin-bottom: 20px;">
+              <i class="fas fa-exclamation-circle me-2"></i>{{ message }}
+            </div>
+          {% endfor %}
+        {% endif %}
+        
+        {% if form.errors %}
+          <div class="alert alert-danger mb-4" style="background: rgba(255,61,87,0.12); border: 1px solid rgb(255, 61, 87); color: white; border-radius: 12px; font-size: 0.85rem; padding: 12px; margin-bottom: 20px;">
+            <i class="fas fa-exclamation-circle me-2"></i>
+            {% if form.non_field_errors %}
+              {{ form.non_field_errors.0 }}
+            {% else %}
+              Please enter a valid username and password.
+            {% endif %}
+          </div>
+        {% endif %}
+        
+        <div class="mb-3 text-start">
+          <label class="form-label text-silver small" style="font-weight: 500;">Username</label>
+          <div class="input-group">
+            <span class="input-group-text">
+              <i class="fas fa-user text-accent"></i>
+            </span>
+            <input type="text" name="username" class="form-control glass-input" required autofocus placeholder="Enter your username">
+          </div>
+        </div>
+        
+        <div class="mb-4 text-start">
+          <div class="d-flex justify-content-between mb-1">
+            <label class="form-label text-silver small mb-0" style="font-weight: 500;">Password</label>
+            <a href="{% url 'password_reset' %}" class="small text-accent text-decoration-none" style="font-size: 0.75rem;">Forgot password?</a>
+          </div>
+          <div class="input-group">
+            <span class="input-group-text">
+              <i class="fas fa-lock text-accent"></i>
+            </span>
+            <input type="password" name="password" class="form-control glass-input" required placeholder="Enter your password">
+            <span class="password-toggle"><i class="fas fa-eye"></i></span>
+          </div>
+        </div>
+        
+        <button type="submit" class="auth-submit-btn">
+            <span>Sign In</span>
+            <i class="fas fa-arrow-right ms-2"></i>
+            <span class="spinner-border spinner-border-sm d-none" role="status"></span>
+        </button>
+        
+        <p class="text-silver small mb-0 text-center mt-4">
+          Don't have an account? <a href="{% url 'register' %}" class="text-accent fw-bold text-decoration-none">Create one</a>
+        </p>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'service/js/auth.js' %}?v=5.0"></script>
+{% endblock %}

@@ -1,0 +1,159 @@
+{% extends 'service/base.html' %}
+{% load static %}
+
+{% block title %}Edit {{ vehicle.brand }} {{ vehicle.model }} | VelisCore{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'service/css/vehicles.css' %}?v=2.0">
+{% endblock %}
+
+{% block content %}
+<div class="vehicle-form-container fade-in">
+
+  <!-- Header with Back nav -->
+  <div class="d-flex align-items-center gap-3 mb-4">
+    <a href="{% url 'vehicle_list' %}" class="btn btn-outline-secondary btn-sm d-flex align-items-center gap-1 rounded-3" style="color: #c0c7d1; border-color: rgba(255,255,255,0.12); padding: 8px 14px;">
+      <i class="fas fa-arrow-left" style="font-size: 0.8rem;"></i>
+      <span>Back</span>
+    </a>
+    <div>
+      <h2 class="fw-bold mb-0 text-white">Edit Vehicle</h2>
+      <p class="text-silver mb-0 small" style="opacity: 0.7;">Update details for {{ vehicle.brand }} {{ vehicle.model }}</p>
+    </div>
+  </div>
+
+  <div class="vehicle-form-panel">
+    <form method="post" enctype="multipart/form-data" novalidate>
+      {% csrf_token %}
+
+      {% if form.non_field_errors %}
+        <div class="alert mb-4" style="background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.25); color: #ef4444; border-radius: 12px; padding: 12px;">
+          <i class="fas fa-exclamation-circle me-2"></i>{{ form.non_field_errors.0 }}
+        </div>
+      {% endif %}
+
+      <!-- Section: Vehicle Info -->
+      <div class="form-section-title">
+        <i class="fas fa-car me-2"></i>Vehicle Information
+      </div>
+      <div class="row g-3 mb-4">
+        <div class="col-md-6">
+          <label class="form-label text-silver small fw-semibold">Brand / Make <span class="text-danger">*</span></label>
+          {{ form.brand }}
+          {% if form.brand.errors %}<div class="text-danger small mt-1"><i class="fas fa-exclamation-circle me-1"></i>{{ form.brand.errors.0 }}</div>{% endif %}
+        </div>
+        <div class="col-md-6">
+          <label class="form-label text-silver small fw-semibold">Model <span class="text-danger">*</span></label>
+          {{ form.model }}
+          {% if form.model.errors %}<div class="text-danger small mt-1"><i class="fas fa-exclamation-circle me-1"></i>{{ form.model.errors.0 }}</div>{% endif %}
+        </div>
+        <div class="col-md-6">
+          <label class="form-label text-silver small fw-semibold">Vehicle Type <span class="text-danger">*</span></label>
+          {{ form.vehicle_type }}
+          {% if form.vehicle_type.errors %}<div class="text-danger small mt-1"><i class="fas fa-exclamation-circle me-1"></i>{{ form.vehicle_type.errors.0 }}</div>{% endif %}
+        </div>
+        <div class="col-md-6">
+          <label class="form-label text-silver small fw-semibold">Fuel Type <span class="text-danger">*</span></label>
+          {{ form.fuel_type }}
+          {% if form.fuel_type.errors %}<div class="text-danger small mt-1"><i class="fas fa-exclamation-circle me-1"></i>{{ form.fuel_type.errors.0 }}</div>{% endif %}
+        </div>
+      </div>
+
+      <!-- Section: Registration -->
+      <div class="form-section-title">
+        <i class="fas fa-id-card me-2"></i>Registration Details
+      </div>
+      <div class="row g-3 mb-4">
+        <div class="col-md-6">
+          <label class="form-label text-silver small fw-semibold">Registration Number <span class="text-danger">*</span></label>
+          {{ form.vehicle_number }}
+          {% if form.vehicle_number.errors %}<div class="text-danger small mt-1"><i class="fas fa-exclamation-circle me-1"></i>{{ form.vehicle_number.errors.0 }}</div>{% endif %}
+        </div>
+        <div class="col-md-6">
+          <label class="form-label text-silver small fw-semibold">RC Number</label>
+          {{ form.rc_number }}
+          {% if form.rc_number.errors %}<div class="text-danger small mt-1"><i class="fas fa-exclamation-circle me-1"></i>{{ form.rc_number.errors.0 }}</div>{% endif %}
+        </div>
+      </div>
+
+      <!-- Section: Metrics -->
+      <div class="form-section-title">
+        <i class="fas fa-tachometer-alt me-2"></i>Vehicle Metrics
+      </div>
+      <div class="row g-3 mb-4">
+        <div class="col-md-4">
+          <label class="form-label text-silver small fw-semibold">Purchase Year <span class="text-danger">*</span></label>
+          {{ form.purchase_year }}
+          {% if form.purchase_year.errors %}<div class="text-danger small mt-1"><i class="fas fa-exclamation-circle me-1"></i>{{ form.purchase_year.errors.0 }}</div>{% endif %}
+        </div>
+        <div class="col-md-4">
+          <label class="form-label text-silver small fw-semibold">Current Mileage (km)</label>
+          {{ form.mileage }}
+          {% if form.mileage.errors %}<div class="text-danger small mt-1"><i class="fas fa-exclamation-circle me-1"></i>{{ form.mileage.errors.0 }}</div>{% endif %}
+        </div>
+        <div class="col-md-4">
+          <label class="form-label text-silver small fw-semibold">Insurance Expiry</label>
+          {{ form.insurance_expiry }}
+          {% if form.insurance_expiry.errors %}<div class="text-danger small mt-1"><i class="fas fa-exclamation-circle me-1"></i>{{ form.insurance_expiry.errors.0 }}</div>{% endif %}
+        </div>
+      </div>
+
+      <!-- Section: Photo -->
+      <div class="form-section-title">
+        <i class="fas fa-camera me-2"></i>Vehicle Photo
+      </div>
+      <div class="mb-4">
+        {% if vehicle.image %}
+          <label class="form-label text-silver small fw-semibold">Current Photo</label>
+          <div class="current-image-wrapper mb-3">
+            <img src="{{ vehicle.image.url }}" alt="{{ vehicle.brand }} {{ vehicle.model }}">
+          </div>
+        {% endif %}
+        
+        <label class="form-label text-silver small fw-semibold">{% if vehicle.image %}Replace Image{% else %}Upload Image (optional){% endif %}</label>
+        <input type="file" name="image" class="form-control glass-input" accept="image/*" id="vehicleImageInput">
+        {% if form.image.errors %}<div class="text-danger small mt-1"><i class="fas fa-exclamation-circle me-1"></i>{{ form.image.errors.0 }}</div>{% endif %}
+        
+        <!-- Image Preview -->
+        <div class="image-preview-container" id="imagePreviewContainer">
+          <img id="imagePreview" src="#" alt="Vehicle preview">
+        </div>
+      </div>
+
+      <!-- Submit -->
+      <div class="d-flex justify-content-end gap-3 pt-3" style="border-top: 1px solid rgba(255,255,255,0.05);">
+        <a href="{% url 'vehicle_list' %}" class="btn btn-outline-secondary px-4 py-2 rounded-3" style="color: #c0c7d1; border-color: rgba(255,255,255,0.12);">Cancel</a>
+        <button type="submit" class="btn btn-premium px-5 py-2 d-flex align-items-center gap-2">
+          <i class="fas fa-save"></i>
+          <span>Update Vehicle</span>
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  // Image Preview before upload
+  const imageInput = document.getElementById('vehicleImageInput');
+  const previewContainer = document.getElementById('imagePreviewContainer');
+  const previewImg = document.getElementById('imagePreview');
+
+  if (imageInput) {
+    imageInput.addEventListener('change', function(e) {
+      const file = e.target.files[0];
+      if (file && file.type.startsWith('image/')) {
+        const reader = new FileReader();
+        reader.onload = function(event) {
+          previewImg.src = event.target.result;
+          previewContainer.classList.add('active');
+        };
+        reader.readAsDataURL(file);
+      } else {
+        previewContainer.classList.remove('active');
+      }
+    });
+  }
+</script>
+{% endblock %}

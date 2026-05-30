@@ -1,0 +1,334 @@
+/* booking.css — premium VelisCore Book Service module */
+
+/* =============================== */
+/* Page Layout                     */
+/* =============================== */
+.booking-container {
+  display: flex;
+  gap: 2rem;
+  align-items: flex-start;
+  margin-bottom: 3rem;
+}
+
+.booking-form-col {
+  flex: 1;
+  min-width: 0;
+}
+
+.booking-summary-col {
+  width: 380px;
+  flex-shrink: 0;
+  position: sticky;
+  top: 100px;
+}
+
+@media (max-width: 992px) {
+  .booking-container {
+    flex-direction: column-reverse;
+  }
+  .booking-summary-col {
+    width: 100%;
+    position: static;
+  }
+}
+
+/* =============================== */
+/* Panels                          */
+/* =============================== */
+.booking-panel {
+  background: rgba(10, 16, 36, 0.7);
+  backdrop-filter: blur(16px);
+  border: 1px solid rgba(255,255,255,0.06);
+  border-radius: 20px;
+  padding: 2rem;
+  box-shadow: 0 12px 30px rgba(0,0,0,0.35);
+  margin-bottom: 2rem;
+}
+
+.summary-panel {
+  background: linear-gradient(145deg, rgba(15, 22, 42, 0.85), rgba(6, 8, 20, 0.95));
+  border: 1px solid rgba(0, 102, 255, 0.15);
+  box-shadow: 0 16px 40px rgba(0,0,0,0.4), 0 0 20px rgba(0, 102, 255, 0.08);
+}
+
+.section-title {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: #fff;
+  margin-bottom: 1.25rem;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.section-title i {
+  color: #00f2fe;
+}
+
+/* =============================== */
+/* Selection Cards (Radio/Checkbox)*/
+/* =============================== */
+
+/* Service Type Cards */
+.service-type-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 1rem;
+}
+
+.radio-card {
+  position: relative;
+  display: block;
+  cursor: pointer;
+}
+
+.radio-card input {
+  position: absolute;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.card-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 1.25rem 0.75rem;
+  background: rgba(255,255,255,0.02);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 14px;
+  transition: all 0.3s ease;
+  height: 100%;
+}
+
+.card-content i {
+  font-size: 1.8rem;
+  color: rgba(192, 199, 209, 0.6);
+  margin-bottom: 0.75rem;
+  transition: color 0.3s ease;
+}
+
+.card-title {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #c0c7d1;
+  transition: color 0.3s ease;
+}
+
+.radio-card:hover .card-content {
+  background: rgba(255,255,255,0.05);
+  border-color: rgba(255,255,255,0.15);
+}
+
+.radio-card input:checked ~ .card-content {
+  background: rgba(0, 102, 255, 0.1);
+  border-color: #0066ff;
+  box-shadow: 0 4px 15px rgba(0, 102, 255, 0.15);
+}
+
+.radio-card input:checked ~ .card-content i {
+  color: #00f2fe;
+}
+
+.radio-card input:checked ~ .card-content .card-title {
+  color: #fff;
+}
+
+/* Time Slot Buttons */
+.time-slot-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+  gap: 0.75rem;
+}
+
+.time-btn-content {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 5px;
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 10px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #c0c7d1;
+  transition: all 0.25s ease;
+}
+
+.radio-card:hover .time-btn-content {
+  background: rgba(255,255,255,0.08);
+}
+
+.radio-card input:checked ~ .time-btn-content {
+  background: #0066ff;
+  border-color: #0066ff;
+  color: #fff;
+  box-shadow: 0 4px 12px rgba(0, 102, 255, 0.3);
+}
+
+/* Priority & Pickup Options */
+.option-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+}
+
+@media (max-width: 576px) {
+  .option-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.option-content {
+  display: flex;
+  flex-direction: column;
+  padding: 1rem;
+  background: rgba(255,255,255,0.02);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 12px;
+  transition: all 0.3s ease;
+}
+
+.option-content .title {
+  font-weight: 600;
+  font-size: 0.9rem;
+  color: #c0c7d1;
+  margin-bottom: 4px;
+}
+
+.option-content .desc {
+  font-size: 0.75rem;
+  color: rgba(192, 199, 209, 0.5);
+}
+
+/* Priority specific colors on check */
+.radio-card.priority-normal input:checked ~ .option-content {
+  border-color: #10b981;
+  background: rgba(16, 185, 129, 0.1);
+}
+.radio-card.priority-normal input:checked ~ .option-content .title { color: #10b981; }
+
+.radio-card.priority-urgent input:checked ~ .option-content {
+  border-color: #f59e0b;
+  background: rgba(245, 158, 11, 0.1);
+}
+.radio-card.priority-urgent input:checked ~ .option-content .title { color: #f59e0b; }
+
+.radio-card.priority-emergency input:checked ~ .option-content {
+  border-color: #ef4444;
+  background: rgba(239, 68, 68, 0.1);
+}
+.radio-card.priority-emergency input:checked ~ .option-content .title { color: #ef4444; }
+
+/* Pickup specific colors on check */
+.radio-card.pickup-option input:checked ~ .option-content {
+  border-color: #0066ff;
+  background: rgba(0, 102, 255, 0.1);
+}
+.radio-card.pickup-option input:checked ~ .option-content .title { color: #00f2fe; }
+
+/* =============================== */
+/* Live Summary Panel              */
+/* =============================== */
+.summary-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding-bottom: 1rem;
+  margin-bottom: 1rem;
+  border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+
+.summary-item:last-child {
+  border-bottom: none;
+  margin-bottom: 0;
+  padding-bottom: 0;
+}
+
+.summary-label {
+  font-size: 0.8rem;
+  color: rgba(192, 199, 209, 0.6);
+  margin-bottom: 4px;
+}
+
+.summary-value {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #fff;
+  text-align: right;
+}
+
+.summary-value.placeholder {
+  color: rgba(192, 199, 209, 0.3);
+  font-style: italic;
+  font-weight: 400;
+}
+
+.price-breakdown {
+  background: rgba(0,0,0,0.2);
+  border-radius: 12px;
+  padding: 1.25rem;
+  margin-top: 1.5rem;
+}
+
+.price-row {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 0.5rem;
+  font-size: 0.85rem;
+  color: #c0c7d1;
+}
+
+.price-row.total {
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid rgba(255,255,255,0.1);
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #00f2fe;
+  margin-bottom: 0;
+}
+
+/* =============================== */
+/* Success State                   */
+/* =============================== */
+.success-container {
+  max-width: 600px;
+  margin: 4rem auto;
+  text-align: center;
+}
+
+.success-icon-wrapper {
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
+  background: rgba(16, 185, 129, 0.15);
+  border: 2px solid rgba(16, 185, 129, 0.3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 2rem;
+  box-shadow: 0 0 30px rgba(16, 185, 129, 0.2);
+}
+
+.success-icon-wrapper i {
+  font-size: 3rem;
+  color: #10b981;
+}
+
+.success-details {
+  background: rgba(255,255,255,0.02);
+  border: 1px dashed rgba(255,255,255,0.1);
+  border-radius: 16px;
+  padding: 1.5rem;
+  margin-top: 2rem;
+  text-align: left;
+}
+
+/* Spinner */
+.spinner-border-sm {
+  width: 1rem;
+  height: 1rem;
+  border-width: 0.15em;
+}

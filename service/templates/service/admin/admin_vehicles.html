@@ -1,0 +1,105 @@
+{% extends 'service/base.html' %}
+{% load static %}
+
+{% block title %}Manage Vehicles | VelisCore{% endblock %}
+
+{% block content %}
+<div class="fade-in">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold mb-1"><i class="fas fa-car text-warning me-2"></i>Vehicle Management</h2>
+            <p class="text-silver mb-0">Monitor and search all registered customer vehicles.</p>
+        </div>
+    </div>
+
+    <!-- Analytics breakdown -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-3">
+            <div class="glass-card p-3 border-glow-warning">
+                <h6 class="text-silver mb-1">Total Vehicles</h6>
+                <h3 class="fw-bold text-white mb-0">{{ total_count }}</h3>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="glass-card p-3 border-glow-accent">
+                <h6 class="text-silver mb-1">Cars</h6>
+                <h3 class="fw-bold text-accent mb-0">{{ car_count }}</h3>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="glass-card p-3 border-glow-info">
+                <h6 class="text-silver mb-1">Bikes</h6>
+                <h3 class="fw-bold text-cyan mb-0">{{ bike_count }}</h3>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="glass-card p-3 border-glow-primary">
+                <h6 class="text-silver mb-1">Trucks</h6>
+                <h3 class="fw-bold text-white mb-0" style="color: #a855f7;">{{ truck_count }}</h3>
+            </div>
+        </div>
+    </div>
+
+    <!-- Search Section -->
+    <div class="glass-panel p-3 mb-4">
+        <form method="GET" action="" class="row g-3 align-items-center">
+            <div class="col-md-9">
+                <div class="input-group">
+                    <span class="input-group-text bg-transparent text-silver border-end-0"><i class="fas fa-search"></i></span>
+                    <input type="text" name="q" class="form-control border-start-0 text-white" placeholder="Search by brand, model, license plate, or owner..." value="{{ search_query }}">
+                </div>
+            </div>
+            <div class="col-md-3 d-flex gap-2">
+                <button type="submit" class="btn btn-premium w-100 py-2"><i class="fas fa-filter me-2"></i>Search</button>
+                <a href="{% url 'admin_vehicles' %}" class="btn btn-outline-secondary py-2 px-3 text-white border-secondary"><i class="fas fa-undo"></i></a>
+            </div>
+        </form>
+    </div>
+
+    <!-- Table -->
+    <div class="glass-panel p-0 overflow-hidden">
+        <div class="table-responsive">
+            <table class="table glass-table mb-0 align-middle">
+                <thead class="bg-dark bg-opacity-50">
+                    <tr>
+                        <th class="py-3 px-4">Owner</th>
+                        <th class="py-3">Type</th>
+                        <th class="py-3">Brand & Model</th>
+                        <th class="py-3">License Number</th>
+                        <th class="py-3">RC Number</th>
+                        <th class="py-3">Fuel Type</th>
+                        <th class="py-3">Purchase Year</th>
+                        <th class="py-3">Mileage</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for v in vehicles %}
+                    <tr class="glass-row" style="transition: background 0.3s;">
+                        <td class="px-4 fw-bold text-white">{{ v.user.full_name|default:v.user.username }}</td>
+                        <td>
+                            {% if v.vehicle_type == 'Car' %}
+                                <i class="fas fa-car text-accent me-1"></i> Car
+                            {% elif v.vehicle_type == 'Bike' %}
+                                <i class="fas fa-motorcycle text-warning me-1"></i> Bike
+                            {% else %}
+                                <i class="fas fa-truck text-cyan me-1"></i> Truck
+                            {% endif %}
+                        </td>
+                        <td class="text-white">{{ v.brand }} {{ v.model }}</td>
+                        <td class="fw-bold text-warning">{{ v.vehicle_number }}</td>
+                        <td>{{ v.rc_number|default:"-" }}</td>
+                        <td>{{ v.fuel_type }}</td>
+                        <td>{{ v.purchase_year }}</td>
+                        <td>{{ v.mileage }} km</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="8" class="text-center py-5 text-silver">No vehicles registered yet.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

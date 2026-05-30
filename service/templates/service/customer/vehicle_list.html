@@ -1,0 +1,281 @@
+{% extends 'service/base.html' %}
+{% load static %}
+
+{% block title %}My Vehicles | VelisCore{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'service/css/vehicles.css' %}?v=2.0">
+{% endblock %}
+
+{% block content %}
+<div class="fade-in">
+
+  <!-- ============================== -->
+  <!-- HEADER                         -->
+  <!-- ============================== -->
+  <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3 mb-4">
+    <div>
+      <h2 class="fw-bold mb-1 text-white">My Vehicles</h2>
+      <p class="text-silver mb-0" style="opacity: 0.75;">Manage all your registered vehicles</p>
+    </div>
+    <div class="d-flex align-items-center gap-3">
+      <span class="vehicles-count-badge">
+        <i class="fas fa-car-side"></i>
+        {{ vehicles|length }} vehicle{{ vehicles|length|pluralize }}
+      </span>
+      <a href="{% url 'add_vehicle' %}" class="btn btn-premium d-flex align-items-center gap-2 py-2 px-3">
+        <i class="fas fa-plus"></i>
+        <span>Add Vehicle</span>
+      </a>
+    </div>
+  </div>
+
+  <!-- ============================== -->
+  <!-- SEARCH & FILTERS TOOLBAR       -->
+  <!-- ============================== -->
+  <form method="get" action="{% url 'vehicle_list' %}" id="filterForm">
+    <div class="vehicles-toolbar">
+      <!-- Search -->
+      <div class="search-wrapper">
+        <i class="fas fa-search"></i>
+        <input type="text" name="q" value="{{ search_query }}" class="form-control glass-input" placeholder="Search brand, model, or plate number..." id="vehicleSearchInput">
+      </div>
+      
+      <!-- Vehicle Type Filter -->
+      <select name="vehicle_type" class="form-select glass-input filter-select" onchange="document.getElementById('filterForm').submit();">
+        <option value="">All Types</option>
+        {% for value, label in vehicle_type_choices %}
+          <option value="{{ value }}" {% if vehicle_type_filter == value %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+      
+      <!-- Fuel Type Filter -->
+      <select name="fuel_type" class="form-select glass-input filter-select" onchange="document.getElementById('filterForm').submit();">
+        <option value="">All Fuel</option>
+        {% for value, label in fuel_type_choices %}
+          <option value="{{ value }}" {% if fuel_type_filter == value %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+      
+      <!-- Sort Order -->
+      <select name="sort" class="form-select glass-input filter-select" onchange="document.getElementById('filterForm').submit();">
+        <option value="newest" {% if sort_order == 'newest' %}selected{% endif %}>Newest First</option>
+        <option value="oldest" {% if sort_order == 'oldest' %}selected{% endif %}>Oldest First</option>
+      </select>
+    </div>
+  </form>
+
+  <!-- ============================== -->
+  <!-- VEHICLE CARDS GRID             -->
+  <!-- ============================== -->
+  {% if vehicles %}
+  <div class="vehicle-cards-grid" id="vehicleGrid">
+    {% for vehicle in vehicles %}
+    <div class="v-card" data-brand="{{ vehicle.brand|lower }}" data-model="{{ vehicle.model|lower }}" data-number="{{ vehicle.vehicle_number|lower }}">
+      <!-- Image Section -->
+      <div class="v-card-img">
+        {% if vehicle.image %}
+          <img src="{{ vehicle.image.url }}" alt="{{ vehicle.brand }} {{ vehicle.model }}">
+        {% else %}
+          <div class="v-card-img-placeholder">
+            <i class="fas fa-car-side"></i>
+          </div>
+        {% endif %}
+        
+        <!-- Vehicle Type Badge -->
+        <span class="v-type-badge">
+          <i class="fas {% if vehicle.vehicle_type == 'Bike' %}fa-motorcycle{% elif vehicle.vehicle_type == 'Truck' %}fa-truck{% else %}fa-car{% endif %} me-1"></i>
+          {{ vehicle.vehicle_type }}
+        </span>
+        
+        <!-- Service Status Badge -->
+        <span class="v-status-badge status-{{ vehicle.service_due_status }}">
+          {% if vehicle.service_due_status == 'active' %}
+            <i class="fas fa-check-circle"></i> Active
+          {% elif vehicle.service_due_status == 'due' %}
+            <i class="fas fa-exclamation-triangle"></i> Service Due
+          {% elif vehicle.service_due_status == 'insurance_expired' %}
+            <i class="fas fa-times-circle"></i> Insurance Expired
+          {% elif vehicle.service_due_status == 'new' %}
+            <i class="fas fa-sparkles"></i> New Vehicle
+          {% endif %}
+        </span>
+      </div>
+      
+      <!-- Card Body -->
+      <div class="v-card-body">
+        <div>
+          <h5 class="v-card-title">{{ vehicle.brand }} {{ vehicle.model }}</h5>
+          <span class="v-card-reg">{{ vehicle.vehicle_number }}</span>
+        </div>
+        
+        <div class="v-specs-grid">
+          <div class="v-spec">
+            <span class="v-spec-label">Fuel Type</span>
+            <span class="v-spec-value">{{ vehicle.fuel_type }}</span>
+          </div>
+          <div class="v-spec">
+            <span class="v-spec-label">Mileage</span>
+            <span class="v-spec-value">{{ vehicle.mileage|default:"0" }} km</span>
+          </div>
+          <div class="v-spec">
+            <span class="v-spec-label">RC Number</span>
+            <span class="v-spec-value">{{ vehicle.rc_number|default:"N/A" }}</span>
+          </div>
+          <div class="v-spec">
+            <span class="v-spec-label">Insurance Expiry</span>
+            <span class="v-spec-value {% if vehicle.insurance_status == 'expired' %}text-danger{% elif vehicle.insurance_status == 'expiring' %}text-warning{% endif %}">
+              {{ vehicle.insurance_expiry|date:"d M Y"|default:"Not Set" }}
+            </span>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Action Buttons -->
+      <div class="v-card-actions">
+        <a href="{% url 'vehicle_detail' vehicle.id %}" class="v-action-btn primary" title="View Details">
+          <i class="fas fa-info-circle"></i>
+          <span>View Details</span>
+        </a>
+        <a href="{% url 'edit_vehicle' vehicle.id %}" class="v-action-btn" title="Edit Vehicle">
+          <i class="fas fa-edit"></i>
+          <span>Edit</span>
+        </a>
+        <button type="button" class="v-action-btn danger" title="Delete Vehicle" onclick="openDeleteModal('{{ vehicle.id }}', '{{ vehicle.brand }} {{ vehicle.model }}')">
+          <i class="fas fa-trash-alt"></i>
+          <span>Delete</span>
+        </button>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  {% else %}
+  
+  <!-- ============================== -->
+  <!-- EMPTY STATE                    -->
+  <!-- ============================== -->
+  {% if search_query or vehicle_type_filter or fuel_type_filter %}
+    <!-- No results for filters -->
+    <div class="no-results">
+      <i class="fas fa-search"></i>
+      <h5 class="text-white fw-semibold">No vehicles match your filters</h5>
+      <p class="text-silver small mb-3">Try adjusting your search or filters.</p>
+      <a href="{% url 'vehicle_list' %}" class="btn btn-outline-premium py-2 px-4">Clear Filters</a>
+    </div>
+  {% else %}
+    <!-- Truly empty garage -->
+    <div class="vehicles-empty-state">
+      <i class="fas fa-car-side empty-icon"></i>
+      <h4>No vehicles added yet</h4>
+      <p>Add your first vehicle to start booking services.</p>
+      <a href="{% url 'add_vehicle' %}" class="btn btn-premium d-flex align-items-center gap-2 px-4 py-2">
+        <i class="fas fa-plus"></i>
+        <span>Add Your First Vehicle</span>
+      </a>
+    </div>
+  {% endif %}
+  {% endif %}
+
+</div>
+
+<!-- ============================== -->
+<!-- DELETE CONFIRMATION MODAL      -->
+<!-- ============================== -->
+<div class="delete-modal-backdrop" id="deleteModal">
+  <div class="delete-modal-dialog">
+    <div class="modal-icon">
+      <i class="fas fa-trash-alt"></i>
+    </div>
+    <h5>Delete Vehicle?</h5>
+    <p>Are you sure you want to delete <strong id="deleteVehicleName"></strong>? This action cannot be undone.</p>
+    <div class="modal-actions">
+      <button type="button" class="btn-cancel" onclick="closeDeleteModal()">Cancel</button>
+      <form method="post" id="deleteForm" action="">
+        {% csrf_token %}
+        <button type="submit" class="btn-delete-confirm">
+          <i class="fas fa-trash-alt me-1"></i> Delete
+        </button>
+      </form>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  // ============================
+  // Delete Modal
+  // ============================
+  function openDeleteModal(vehicleId, vehicleName) {
+    const modal = document.getElementById('deleteModal');
+    const form = document.getElementById('deleteForm');
+    const nameEl = document.getElementById('deleteVehicleName');
+    
+    form.action = '/vehicles/' + vehicleId + '/delete/';
+    nameEl.textContent = vehicleName;
+    modal.classList.add('show');
+    document.body.style.overflow = 'hidden';
+  }
+  
+  function closeDeleteModal() {
+    const modal = document.getElementById('deleteModal');
+    modal.classList.remove('show');
+    document.body.style.overflow = '';
+  }
+  
+  // Close modal on backdrop click
+  document.getElementById('deleteModal').addEventListener('click', function(e) {
+    if (e.target === this) closeDeleteModal();
+  });
+  
+  // Close modal on Escape key
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') closeDeleteModal();
+  });
+  
+  // ============================
+  // Live Search (client-side)
+  // ============================
+  const searchInput = document.getElementById('vehicleSearchInput');
+  if (searchInput) {
+    let debounceTimer;
+    searchInput.addEventListener('input', function() {
+      clearTimeout(debounceTimer);
+      const query = this.value.toLowerCase().trim();
+      
+      debounceTimer = setTimeout(() => {
+        const cards = document.querySelectorAll('.v-card');
+        let visibleCount = 0;
+        
+        cards.forEach(card => {
+          const brand = card.dataset.brand || '';
+          const model = card.dataset.model || '';
+          const number = card.dataset.number || '';
+          
+          const match = !query || brand.includes(query) || model.includes(query) || number.includes(query);
+          card.style.display = match ? '' : 'none';
+          if (match) visibleCount++;
+        });
+      }, 150);
+    });
+  }
+  
+  // ============================
+  // GSAP Stagger Animations
+  // ============================
+  document.addEventListener('DOMContentLoaded', () => {
+    if (typeof gsap !== 'undefined') {
+      gsap.from('.v-card', {
+        duration: 0.6,
+        opacity: 0,
+        y: 30,
+        stagger: 0.08,
+        ease: 'power3.out',
+        delay: 0.15
+      });
+    }
+  });
+</script>
+{% endblock %}
