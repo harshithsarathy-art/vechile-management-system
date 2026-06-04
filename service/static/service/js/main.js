@@ -39,29 +39,36 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // Animated Counters
-    const counters = document.querySelectorAll('.counter-value');
+    const counters = document.querySelectorAll('.counter-value, .js-counter');
     counters.forEach(counter => {
-        const updateCount = () => {
-            const target = +counter.getAttribute('data-target');
-            const count = +counter.innerText;
-            const speed = 200;
-            const inc = target / speed;
+        const targetRaw = counter.getAttribute('data-target') ?? counter.getAttribute('data-count') ?? '0';
+        const prefix = counter.getAttribute('data-prefix') || '';
+        const suffix = counter.getAttribute('data-suffix') || '';
+        const target = Number.parseFloat(targetRaw) || 0;
+        const decimals = String(targetRaw).includes('.') ? 2 : 0;
 
-            if (count < target) {
-                counter.innerText = Math.ceil(count + inc);
-                setTimeout(updateCount, 10);
+        const updateCount = () => {
+            const current = Number.parseFloat(counter.textContent.replace(/[^0-9.-]/g, '')) || 0;
+            const speed = 28;
+            const delta = (target - current) / speed;
+            const nextValue = Math.abs(target - current) < 0.5 ? target : current + delta;
+
+            counter.textContent = `${prefix}${decimals ? nextValue.toFixed(decimals) : Math.round(nextValue)}${suffix}`;
+
+            if (Math.abs(target - nextValue) >= 0.5) {
+                requestAnimationFrame(updateCount);
             } else {
-                counter.innerText = target;
+                counter.textContent = `${prefix}${decimals ? target.toFixed(decimals) : Math.round(target)}${suffix}`;
             }
         };
-        
-        // Use Intersection Observer to only animate when in view
+
         const observer = new IntersectionObserver((entries) => {
             if (entries[0].isIntersecting) {
                 updateCount();
                 observer.disconnect();
             }
-        });
+        }, { threshold: 0.4 });
+
         observer.observe(counter);
     });
 });

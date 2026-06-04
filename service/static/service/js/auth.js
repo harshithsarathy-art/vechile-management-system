@@ -121,7 +121,7 @@ function initAnimations() {
   });
 
   // Staggered cascade fade in for form elements
-  gsap.from('.login-card form > *', {
+  gsap.from('.login-card form > *:not(button[type="submit"])', {
     duration: 0.8,
     opacity: 0,
     y: 15,

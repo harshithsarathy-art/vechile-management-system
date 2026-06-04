@@ -1,12 +1,20 @@
 # service/views.py
 
+import logging
+import re
+from datetime import datetime
+from urllib.parse import urlencode
+
 from django.shortcuts import render, redirect, get_object_or_404
+from django.urls import reverse
 from django.contrib.auth import login, authenticate, logout, get_user_model
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from django.db.models import Sum, Count
 from django.utils import timezone
 from django.db.models import Q
+
+logger = logging.getLogger(__name__)
 from .forms import CustomUserCreationForm, CustomUserChangeForm, ProfileUpdateForm, VehicleForm, ServiceBookingForm, AccountSettingsForm
 from .models import Vehicle, ServiceType, ServiceBooking, Payment, Invoice, Notification
 from .decorators import customer_required, admin_required
@@ -27,18 +35,38 @@ def dashboard_redirect(request):
 
 def login_view(request):
     if request.method == 'POST':
-        username = request.POST.get('username')
-        password = request.POST.get('password')
-        user = authenticate(request, username=username, password=password)
+        identifier = request.POST.get('username', '').strip()
+        password = request.POST.get('password', '')
+        user = None
+
+        if identifier:
+            user = User.objects.filter(
+                Q(username__iexact=identifier) | Q(email__iexact=identifier)
+            ).first()
+
+        if user is None:
+            messages.error(request, 'User not found.')
+            logger.debug('Login failed: user not found for identifier=%s', identifier)
+        elif not user.check_password(password):
+            messages.error(request, 'Invalid password.')
+            logger.debug('Login failed: password mismatch for user=%s', user.username)
+            user = None
+        elif not user.is_active:
+            messages.error(request, 'Account is inactive. Please contact support.')
+            logger.debug('Login failed: inactive user=%s', user.username)
+            user = None
+        else:
+            user = authenticate(request, username=user.username, password=password)
+            if user is None:
+                messages.error(request, 'Authentication backend issue. Please try again later.')
+                logger.debug('Login failed during authenticate() for identifier=%s', identifier)
+
         if user is not None:
             login(request, user)
-            # Redirect based on user role / superuser status
             if user.is_superuser:
                 return redirect('/admin/')
-            # Use dashboard_redirect which handles admin vs customer routing
             return redirect('dashboard_redirect')
-        else:
-            messages.error(request, 'Invalid username or password')
+
     return render(request, 'service/auth/login.html')
 
 def register_view(request):
@@ -48,7 +76,7 @@ def register_view(request):
             user = form.save()
             login(request, user)
             send_notification(user, "Welcome to Premium Service!", "Your account has been successfully created.")
-            return redirect('login')
+            return redirect('dashboard_redirect')
     else:
         form = CustomUserCreationForm()
     return render(request, 'service/auth/register.html', {'form': form})
@@ -243,22 +271,30 @@ def book_service(request):
     import json
     from decimal import Decimal
     if request.method == 'POST':
-        form = ServiceBookingForm(request.POST, user=request.user)
+        post_data = request.POST.copy()
+        selected_services = request.POST.getlist('service_types')
+        if selected_services:
+            post_data['service_type'] = selected_services[0]
+        post_data['priority'] = 'normal'
+        form = ServiceBookingForm(post_data, user=request.user)
         if form.is_valid():
             booking = form.save(commit=False)
             booking.user = request.user
-            base_price = booking.service_type.estimated_price if booking.service_type else Decimal('0.00')
-            total_cost = base_price
-            if booking.priority == 'urgent':
-                total_cost += base_price * Decimal('0.20')
-            elif booking.priority == 'emergency':
-                total_cost += base_price * Decimal('0.40')
+            booking.priority = 'normal'
+            selected_objs = ServiceType.objects.filter(id__in=selected_services)
+            base_price = sum(st.estimated_price for st in selected_objs) if selected_objs.exists() else Decimal('0.00')
+
             if booking.pickup_option == 'pickup':
-                total_cost += Decimal('300.00')
+                total_cost = base_price + Decimal('300.00')
             elif booking.pickup_option == 'both':
-                total_cost += Decimal('500.00')
+                total_cost = base_price + Decimal('500.00')
+            else:
+                total_cost = base_price
+            
             booking.cost = total_cost
             booking.save()
+            booking.service_types.set(selected_objs)
+            
             send_notification(request.user, "Service Booked", f"Your service for {booking.vehicle.brand} has been booked. Awaiting approval.")
             return redirect('payment', pk=booking.pk)
     else:
@@ -266,6 +302,9 @@ def book_service(request):
         initial_data = {}
         if vehicle_id:
             initial_data['vehicle'] = vehicle_id
+        selected_services = request.GET.getlist('service_types')
+        if selected_services:
+            initial_data['service_type'] = selected_services[0]
         form = ServiceBookingForm(user=request.user, initial=initial_data)
     if not ServiceType.objects.exists():
         from decimal import Decimal
@@ -287,12 +326,19 @@ def book_service(request):
     service_types = ServiceType.objects.all()
     service_data = {st.id: {'price': float(st.estimated_price), 'name': st.name} for st in service_types}
     time_slots = ["09:00:00", "10:00:00", "11:00:00", "12:00:00", "14:00:00", "15:00:00", "16:00:00", "17:00:00"]
+    if request.method != 'POST':
+        selected_services = request.GET.getlist('service_types')
+    service_selection_error = None
+    if request.method == 'POST' and not selected_services:
+        service_selection_error = 'Select at least one service'
     context = {
         'form': form,
         'service_types': service_types,
         'service_data_json': json.dumps(service_data),
         'user_vehicles': Vehicle.objects.filter(user=request.user),
-        'time_slots': time_slots
+        'time_slots': time_slots,
+        'selected_services': selected_services,
+        'service_selection_error': service_selection_error,
     }
     return render(request, 'service/customer/book_service.html', context)
 
@@ -306,66 +352,21 @@ def booking_success(request, pk):
 @customer_required
 def service_history(request):
     from django.db.models import Sum, Q
-    from django.db.models import Count
-    bookings = ServiceBooking.objects.filter(user=request.user).order_by('-created_at')
-    total_bookings = bookings.count()
-    # Additional analytics counts
-    pending_bookings = ServiceBooking.objects.filter(status__in=['pending', 'approved']).count()
-    generated_invoices = Invoice.objects.count()
-    unread_notifications_count = Notification.objects.filter(is_read=False).count()
-    # Recent customers with total bookings count
-    recent_customers = User.objects.filter(role='customer').annotate(total_bookings=Count('bookings')).order_by('-date_joined')[:5]
-    # Activity feed items (simple recent actions)
-    activity_items = []
-    # New user registrations
-    for user in User.objects.filter(role='customer').order_by('-date_joined')[:5]:
-        activity_items.append({'type': 'user', 'date': user.date_joined, 'detail': f"User {user.username} registered"})
-    # New vehicles
-    for vehicle in Vehicle.objects.select_related('user').order_by('-created_at')[:5]:
-        activity_items.append({'type': 'vehicle', 'date': vehicle.created_at, 'detail': f"Vehicle {vehicle.vehicle_number} added by {vehicle.user.username}"})
-    # New bookings
-    for booking in ServiceBooking.objects.select_related('user', 'vehicle').order_by('-created_at')[:5]:
-        activity_items.append({'type': 'booking', 'date': booking.created_at, 'detail': f"Booking {booking.id} created by {booking.user.username}"})
-    # Payments completed
-    for payment in Payment.objects.select_related('booking__user').order_by('-paid_at')[:5]:
-        activity_items.append({'type': 'payment', 'date': payment.paid_at, 'detail': f"Payment {payment.transaction_id} for {payment.booking.user.username}"})
-    # Invoices generated
-    for invoice in Invoice.objects.select_related('booking__user').order_by('-generated_at')[:5]:
-        activity_items.append({'type': 'invoice', 'date': invoice.generated_at, 'detail': f"Invoice {invoice.invoice_number} for {invoice.booking.user.username}"})
-    activity_items.sort(key=lambda x: x['date'], reverse=True)
-
-    pending_bookings = ServiceBooking.objects.filter(status__in=['pending', 'approved']).count()
-    generated_invoices = Invoice.objects.count()
-    unread_notifications_count = Notification.objects.filter(is_read=False).count()
-    recent_customers = User.objects.filter(role='customer').annotate(total_bookings=Count('bookings')).order_by('-date_joined')[:5]
-    # Activity feed items (simple recent actions)
-    activity_items = []
-    for user in User.objects.filter(role='customer').order_by('-date_joined')[:5]:
-        activity_items.append({'type': 'user', 'date': user.date_joined, 'detail': f"User {user.username} registered"})
-    for vehicle in Vehicle.objects.select_related('user').order_by('-created_at')[:5]:
-        activity_items.append({'type': 'vehicle', 'date': vehicle.created_at, 'detail': f"Vehicle {vehicle.vehicle_number} added by {vehicle.user.username}"})
-    for booking in ServiceBooking.objects.select_related('user', 'vehicle').order_by('-created_at')[:5]:
-        activity_items.append({'type': 'booking', 'date': booking.created_at, 'detail': f"Booking {booking.id} created by {booking.user.username}"})
-    for payment in Payment.objects.select_related('booking__user').order_by('-paid_at')[:5]:
-        activity_items.append({'type': 'payment', 'date': payment.paid_at, 'detail': f"Payment {payment.transaction_id} for {payment.booking.user.username}"})
-    for invoice in Invoice.objects.select_related('booking__user').order_by('-generated_at')[:5]:
-        activity_items.append({'type': 'invoice', 'date': invoice.generated_at, 'detail': f"Invoice {invoice.invoice_number} for {invoice.booking.user.username}"})
-    activity_items.sort(key=lambda x: x['date'], reverse=True)
-
-    pending_services = bookings.filter(status__in=['pending', 'approved']).count()
-    total_spent = Payment.objects.filter(booking__user=request.user, payment_status='success').aggregate(Sum('amount'))['amount__sum'] or 0
+    base_bookings = ServiceBooking.objects.filter(user=request.user)
+    bookings = base_bookings.select_related('vehicle', 'service_type').order_by('-created_at')
+    total_bookings = base_bookings.count()
+    completed_services = base_bookings.filter(status='completed').count()
+    pending_services = base_bookings.filter(status__in=['pending', 'approved', 'in_progress', 'confirmed']).count()
+    total_spent = Payment.objects.filter(
+        booking__user=request.user,
+        payment_status='success',
+    ).aggregate(total=Sum('amount'))['total'] or 0
     status_filter = request.GET.get('status', '')
     if status_filter and status_filter != 'all':
         bookings = bookings.filter(status=status_filter)
     vehicle_filter = request.GET.get('vehicle', '')
     if vehicle_filter:
         bookings = bookings.filter(vehicle_id=vehicle_filter)
-    date_from = request.GET.get('date_from', '')
-    if date_from:
-        bookings = bookings.filter(scheduled_date__gte=date_from)
-    date_to = request.GET.get('date_to', '')
-    if date_to:
-        bookings = bookings.filter(scheduled_date__lte=date_to)
     search_query = request.GET.get('q', '').strip()
     if search_query:
         bookings = bookings.filter(
@@ -385,8 +386,6 @@ def service_history(request):
         'user_vehicles': user_vehicles,
         'status_filter': status_filter,
         'vehicle_filter': vehicle_filter,
-        'date_from': date_from,
-        'date_to': date_to,
         'search_query': search_query,
     }
     return render(request, 'service/customer/service_history.html', context)
@@ -404,13 +403,13 @@ def cancel_booking(request, pk):
 @login_required
 @customer_required
 def download_invoice(request, pk):
-    booking = get_object_or_404(ServiceBooking, pk=pk, user=request.user, status='completed')
+    booking = get_object_or_404(ServiceBooking, pk=pk, user=request.user, payment_status='paid')
     return render(request, 'service/customer/invoice_print.html', {'booking': booking})
 
 @login_required
 @customer_required
 def invoice_view(request, pk):
-    booking = get_object_or_404(ServiceBooking, pk=pk, user=request.user)
+    booking = get_object_or_404(ServiceBooking, pk=pk, user=request.user, payment_status='paid')
     invoice = getattr(booking, 'invoice', None)
     return render(request, 'service/customer/invoice.html', {'booking': booking, 'invoice': invoice})
 
@@ -419,18 +418,48 @@ def invoice_view(request, pk):
 def payment_view(request, pk):
     booking = get_object_or_404(ServiceBooking, pk=pk, user=request.user)
     if request.method == 'POST':
-        payment_method = request.POST.get('payment_method', 'credit_card')
-        # Create payment record and mark as successful
+        payment_method = request.POST.get('payment_method', 'card')
+        logger.debug('Received payment method: %s', payment_method)
+        errors = {}
+        # Accept both 'credit_card' and 'card' as credit card methods
+        if payment_method in ['credit_card', 'card']:
+            payment_method = 'card'
+            card_number = request.POST.get('card_number', '').replace(' ', '')
+            expiry = request.POST.get('card_expiry', '')
+            cvv = request.POST.get('card_cvv', '')
+            logger.debug('Card details received: number=%s, expiry=%s, cvv=%s', card_number, expiry, cvv)
+            # Card number validation
+            if not re.fullmatch(r'\d{16}', card_number):
+                errors['card_number'] = "Enter a valid 16-digit card number"
+            # Expiry validation
+            if not re.fullmatch(r'(0[1-9]|1[0-2])/\d{2}', expiry):
+                errors['card_expiry'] = "Enter a valid expiry (MM/YY)"
+            else:
+                month, year = expiry.split('/')
+                exp_date = datetime(int('20' + year), int(month), 1)
+                if exp_date < datetime.now().replace(day=1):
+                    errors['card_expiry'] = "Card is expired"
+            # CVV validation
+            if not re.fullmatch(r'\d{3}', cvv):
+                errors['card_cvv'] = "CVV must be 3 digits"
+        else:
+            upi_id = request.POST.get('upi_id', '')
+            logger.debug('UPI ID received: %s', upi_id)
+            if not re.fullmatch(r'[a-zA-Z0-9._-]+@[a-zA-Z]+', upi_id):
+                errors['upi_id'] = "Enter a valid UPI ID"
+        if errors:
+            logger.debug('Payment validation errors: %s', errors)
+            # Re-render with error messages
+            return render(request, 'service/customer/payment.html', {'booking': booking, 'errors': errors})
+        # Validation passed, proceed with payment processing
         create_payment_for_booking(booking, payment_method, booking.cost)
-        # Update booking status and payment status
         booking.payment_status = 'paid'
         booking.status = 'confirmed'
         booking.save()
-        # Generate invoice for the booking
         generate_invoice_for_booking(booking)
         send_notification(request.user, "Payment Successful", f"Payment of ₹{booking.cost} received for {booking.vehicle.vehicle_number}.")
-        # Redirect to Service History page after successful payment
         return redirect('service_history')
+
     return render(request, 'service/customer/payment.html', {'booking': booking})
     # Duplicate block removed
 
@@ -441,41 +470,31 @@ def tracker_view(request, pk):
     """Render the service tracker modal with timeline steps for a booking."""
     booking = get_object_or_404(ServiceBooking, pk=pk, user=request.user)
     steps = [
-        {"name": "Booking Requested", "status": "completed" if booking.created_at else "pending"},
-        {"name": "Payment Completed", "status": "completed" if booking.payment_status == 'success' else "pending"},
+        {"name": "Booking Requested", "status": "completed"},
+        {"name": "Payment Completed", "status": "completed" if booking.payment_status == 'paid' else "pending"},
         {"name": "Service Confirmed", "status": "completed" if booking.status in ['confirmed', 'in_progress', 'completed'] else "pending"},
-        {"name": "Technician Assigned", "status": "completed" if booking.technician else "pending"},
-        {"name": "Vehicle Picked Up", "status": "completed" if booking.pickup_time else "pending"},
-        {"name": "Service In Progress", "status": "completed" if booking.status == 'in_progress' else "pending"},
-        {"name": "Quality Check", "status": "completed" if booking.quality_check_passed else "pending"},
-        {"name": "Ready for Delivery", "status": "completed" if booking.ready_for_delivery else "pending"},
+        {"name": "Service In Progress", "status": "completed" if booking.status in ['in_progress', 'completed'] else "pending"},
         {"name": "Completed", "status": "completed" if booking.status == 'completed' else "pending"},
     ]
-    details = {
-        "technician": getattr(booking, 'technician', None),
-        "estimated_completion": getattr(booking, 'estimated_completion', None),
-        "pickup_address": getattr(booking, 'pickup_address', ''),
-        "payment_status": booking.payment_status,
-        "notes": getattr(booking, 'notes', ''),
-        "progress": getattr(booking, 'progress_percent', 0),
-    }
-    context = {'booking': booking, 'steps': steps, 'details': details}
+    context = {'booking': booking, 'steps': steps}
     return render(request, 'service/customer/tracker_modal.html', context)
 
 # --- REBOOK SERVICE VIEW ---
 @login_required
 @customer_required
 def rebook_service(request, pk):
-    """Create a new booking pre‑filled with the details of an existing completed/ cancelled booking."""
+    """Create a new booking pre-filled with the details of an existing completed/ cancelled booking."""
     old_booking = get_object_or_404(ServiceBooking, pk=pk, user=request.user)
-    params = {
-        "vehicle": old_booking.vehicle.id,
-        "service_type": old_booking.service_type.id if old_booking.service_type else '',
-        "priority": old_booking.priority,
-        "pickup_option": old_booking.pickup_option,
-    }
-    query = "?" + "&".join([f"{k}={v}" for k, v in params.items() if v])
-    return redirect('book_service' + query)
+    service_ids = list(old_booking.service_types.values_list('id', flat=True))
+    if not service_ids and old_booking.service_type_id:
+        service_ids = [old_booking.service_type_id]
+    params = [
+        ("vehicle", old_booking.vehicle.id),
+        *[("service_types", sid) for sid in service_ids],
+        ("pickup_option", old_booking.pickup_option),
+    ]
+    query = urlencode(params, doseq=True)
+    return redirect(f"{reverse('book_service')}?{query}")
 
 @login_required
 @customer_required
@@ -483,10 +502,9 @@ def profile_view(request):
     """Display user profile with activity overview and recent activity."""
     if request.method == 'POST':
         form = ProfileUpdateForm(request.POST, request.FILES, instance=request.user)
-        settings_form = AccountSettingsForm(request.POST, instance=request.user)
-        if form.is_valid() and settings_form.is_valid():
+        settings_form = AccountSettingsForm(instance=request.user)
+        if form.is_valid():
             form.save()
-            settings_form.save()
             messages.success(request, "Profile updated successfully.")
             return redirect('profile')
     else:
@@ -496,17 +514,21 @@ def profile_view(request):
     total_bookings = ServiceBooking.objects.filter(user=request.user).count()
     completed_services = ServiceBooking.objects.filter(user=request.user, status='completed').count()
     pending_services = ServiceBooking.objects.filter(user=request.user).exclude(status__in=['completed', 'cancelled']).count()
+    total_spent = Payment.objects.filter(booking__user=request.user, payment_status='success').aggregate(total=Sum('amount'))['total'] or 0
     notifications_count = Notification.objects.filter(user=request.user, is_read=False).count()
     recent_bookings = ServiceBooking.objects.filter(user=request.user).order_by('-created_at')[:5]
     recent_payments = Payment.objects.filter(booking__user=request.user).order_by('-paid_at')[:5]
     recent_notifications = Notification.objects.filter(user=request.user).order_by('-created_at')[:5]
+    display_name = (request.user.full_name or '').strip() or request.user.username
     context = {
         'form': form,
         'settings_form': settings_form,
+        'display_name': display_name,
         'total_vehicles': total_vehicles,
         'total_bookings': total_bookings,
         'completed_services': completed_services,
         'pending_services': pending_services,
+        'total_spent': total_spent,
         'notifications_count': notifications_count,
         'recent_bookings': recent_bookings,
         'recent_payments': recent_payments,
@@ -556,106 +578,66 @@ def account_settings(request):
         form = AccountSettingsForm(instance=request.user)
     return render(request, 'service/customer/account_settings.html', {'form': form})
 
+@login_required
 def notifications_view(request):
     notifications = Notification.objects.filter(user=request.user)
     notifications.update(is_read=True)
     return render(request, 'service/customer/notifications.html', {'notifications': notifications})
+
+@login_required
+@admin_required
+def admin_profile(request):
+    if request.method == 'POST':
+        form = ProfileUpdateForm(request.POST, request.FILES, instance=request.user)
+        if form.is_valid():
+            form.save()
+            messages.success(request, "Admin profile updated successfully.")
+            return redirect('admin_profile')
+    else:
+        form = ProfileUpdateForm(instance=request.user)
+
+    total_customers = User.objects.filter(role='customer').count()
+    total_vehicles = Vehicle.objects.count()
+    total_bookings = ServiceBooking.objects.count()
+    total_revenue = Payment.objects.filter(
+        payment_status__in=['success', 'paid', 'completed']
+    ).aggregate(total=Sum('amount'))['total'] or 0
+    unread_alerts = Notification.objects.filter(user=request.user, is_read=False).count()
+    recent_notifications = Notification.objects.filter(user=request.user).order_by('-created_at')[:5]
+
+    context = {
+        'form': form,
+        'display_name': (request.user.full_name or '').strip() or request.user.username,
+        'total_customers': total_customers,
+        'total_vehicles': total_vehicles,
+        'total_bookings': total_bookings,
+        'total_revenue': total_revenue,
+        'unread_alerts': unread_alerts,
+        'recent_notifications': recent_notifications,
+    }
+    return render(request, 'service/admin/admin_profile.html', context)
 
 # --- ADMIN VIEWS ---
 def admin_dashboard(request):
     total_users = User.objects.filter(role='customer').count()
     total_vehicles = Vehicle.objects.count()
     total_bookings = ServiceBooking.objects.count()
-    total_revenue = Payment.objects.filter(payment_status='success').aggregate(total=Sum('amount'))['total'] or 0
-    pending_payments = Payment.objects.filter(payment_status='pending').count()
-    pending_bookings = ServiceBooking.objects.filter(status__in=['pending', 'approved']).count()
-    completed_services = ServiceBooking.objects.filter(status='completed').count()
-    generated_invoices = Invoice.objects.count()
-    unread_notifications_count = Notification.objects.filter(is_read=False).count()
-    recent_customers = User.objects.filter(role='customer').annotate(total_bookings=Count('bookings')).order_by('-date_joined')[:5]
-    # Activity feed items (simple recent actions)
-    activity_items = []
-    # New user registrations
-    for user in User.objects.filter(role='customer').order_by('-date_joined')[:5]:
-        activity_items.append({'type': 'user', 'date': user.date_joined, 'detail': f"User {user.username} registered"})
-    # New vehicles
-    for vehicle in Vehicle.objects.select_related('user').order_by('-created_at')[:5]:
-        activity_items.append({'type': 'vehicle', 'date': vehicle.created_at, 'detail': f"Vehicle {vehicle.vehicle_number} added by {vehicle.user.username}"})
-    # New bookings
-    for booking in ServiceBooking.objects.select_related('user', 'vehicle').order_by('-created_at')[:5]:
-        activity_items.append({'type': 'booking', 'date': booking.created_at, 'detail': f"Booking {booking.id} created by {booking.user.username}"})
-    # Payments completed
-    for payment in Payment.objects.select_related('booking__user').order_by('-paid_at')[:5]:
-        activity_items.append({'type': 'payment', 'date': payment.paid_at, 'detail': f"Payment {payment.transaction_id} for {payment.booking.user.username}"})
-    # Invoices generated
-    for invoice in Invoice.objects.select_related('booking__user').order_by('-generated_at')[:5]:
-        activity_items.append({'type': 'invoice', 'date': invoice.generated_at, 'detail': f"Invoice {invoice.invoice_number} for {invoice.booking.user.username}"})
-    activity_items.sort(key=lambda x: x['date'], reverse=True)
+    total_revenue = Payment.objects.filter(
+        payment_status__in=['success', 'paid', 'completed']
+    ).aggregate(total=Sum('amount'))['total'] or 0
+    total_payments = Payment.objects.count()
 
-    recent_users = User.objects.filter(role='customer').order_by('-date_joined')[:5]
-    recent_vehicles = Vehicle.objects.select_related('user').order_by('-created_at')[:5]
-    recent_payments = Payment.objects.select_related('booking').order_by('-paid_at')[:5]
+    recent_payments = Payment.objects.select_related('booking__user', 'booking__vehicle').order_by('-paid_at')[:5]
     recent_bookings = ServiceBooking.objects.select_related('user', 'vehicle', 'service_type').order_by('-created_at')[:5]
-    recent_invoices = Invoice.objects.select_related('booking').order_by('-generated_at')[:5]
-    recent_notifications = Notification.objects.filter(is_read=False).order_by('-created_at')[:5]
-    # Revenue chart data (last 6 months)
-    from datetime import datetime, timedelta
-    chart_labels = []
-    chart_values = []
-    today = datetime.today()
-    for i in range(5, -1, -1):
-        month = (today.month - i - 1) % 12 + 1
-        year = today.year - ((today.month - i - 1) // 12)
-        label = datetime(year, month, 1).strftime('%b %Y')
-        month_sum = Payment.objects.filter(
-            payment_status='success',
-            paid_at__year=year,
-            paid_at__month=month
-        ).aggregate(total=Sum('amount'))['total'] or 0
-        chart_labels.append(label)
-        chart_values.append(float(month_sum))
-    # Booking trends (bookings per month last 6 months)
-    trend_labels = []
-    trend_values = []
-    for i in range(5, -1, -1):
-        month = (today.month - i - 1) % 12 + 1
-        year = today.year - ((today.month - i - 1) // 12)
-        label = datetime(year, month, 1).strftime('%b %Y')
-        count = ServiceBooking.objects.filter(
-            created_at__year=year,
-            created_at__month=month
-        ).count()
-        trend_labels.append(label)
-        trend_values.append(count)
-    # Service distribution (count per service type)
-    dist_qs = ServiceBooking.objects.values('service_type__name').annotate(cnt=Count('id'))
-    dist_labels = [item['service_type__name'] or 'Other' for item in dist_qs]
-    dist_values = [item['cnt'] for item in dist_qs]
 
     context = {
         'total_users': total_users,
         'total_vehicles': total_vehicles,
         'total_bookings': total_bookings,
         'total_revenue': total_revenue,
-        'pending_payments': pending_payments,
-        'pending_bookings': pending_bookings,
-        'generated_invoices': generated_invoices,
-        'unread_notifications_count': unread_notifications_count,
-        'completed_services': completed_services,
-        'recent_customers': recent_customers,
-        'recent_users': recent_users,
-        'recent_vehicles': recent_vehicles,
+        'total_payments': total_payments,
         'recent_bookings': recent_bookings,
         'recent_payments': recent_payments,
-        'recent_invoices': recent_invoices,
-        'recent_notifications': recent_notifications,
-        'activity_items': activity_items,
-        'chart_labels': chart_labels,
-        'chart_values': chart_values,
-        'trend_labels': trend_labels,
-        'trend_values': trend_values,
-        'dist_labels': dist_labels,
-        'dist_values': dist_values,
     }
     return render(request, 'service/admin/admin_dashboard.html', context)
 
@@ -664,6 +646,22 @@ def admin_dashboard(request):
 def admin_bookings(request):
     # Base queryset with related objects for efficiency
     bookings = ServiceBooking.objects.select_related('user', 'vehicle', 'service_type').order_by('-created_at')
+
+    status_alias_map = {
+        'booked': 'pending',
+        'confirmed': 'confirmed',
+        'in_service': 'in_progress',
+        'completed': 'completed',
+        'cancelled': 'cancelled',
+    }
+    status_label_map = {
+        'pending': 'Booked',
+        'approved': 'Confirmed',
+        'confirmed': 'Confirmed',
+        'in_progress': 'In Service',
+        'completed': 'Completed',
+        'cancelled': 'Cancelled',
+    }
 
     # ---------- Filtering ----------
     status_filter = request.GET.get('status', '')
@@ -674,7 +672,7 @@ def admin_bookings(request):
     search_query = request.GET.get('q', '').strip()
 
     if status_filter:
-        bookings = bookings.filter(status=status_filter)
+        bookings = bookings.filter(status=status_alias_map.get(status_filter, status_filter))
     if priority_filter:
         bookings = bookings.filter(priority=priority_filter)
     if pickup_filter:
@@ -694,9 +692,9 @@ def admin_bookings(request):
 
     # ---------- Analytics counts per status ----------
     status_counts = {
-        'pending': ServiceBooking.objects.filter(status='pending').count(),
-        'approved': ServiceBooking.objects.filter(status='approved').count(),
-        'in_progress': ServiceBooking.objects.filter(status='in_progress').count(),
+        'booked': ServiceBooking.objects.filter(status='pending').count(),
+        'confirmed': ServiceBooking.objects.filter(status__in=['approved', 'confirmed']).count(),
+        'in_service': ServiceBooking.objects.filter(status='in_progress').count(),
         'completed': ServiceBooking.objects.filter(status='completed').count(),
         'cancelled': ServiceBooking.objects.filter(status='cancelled').count(),
     }
@@ -717,7 +715,13 @@ def admin_bookings(request):
 
     # ---------- Filter options for template dropdowns ----------
     filter_options = {
-        'statuses': ServiceBooking.STATUS_CHOICES,
+        'statuses': [
+            ('booked', 'Booked'),
+            ('confirmed', 'Confirmed'),
+            ('in_service', 'In Service'),
+            ('completed', 'Completed'),
+            ('cancelled', 'Cancelled'),
+        ],
         'priorities': ServiceBooking.PRIORITY_CHOICES,
         'pickups': ServiceBooking.PICKUP_CHOICES,
     }
@@ -728,9 +732,13 @@ def admin_bookings(request):
         new_status = request.POST.get('status')
         if booking_id and new_status:
             booking = get_object_or_404(ServiceBooking, id=booking_id)
-            booking.status = new_status
+            booking.status = status_alias_map.get(new_status, new_status)
             booking.save()
-            send_notification(booking.user, "Booking Status Update", f"Your booking for {booking.vehicle.vehicle_number} is now: {new_status}")
+            send_notification(
+                booking.user,
+                "Booking Status Update",
+                f"Your booking for {booking.vehicle.vehicle_number} is now: {status_label_map.get(booking.status, booking.get_status_display())}"
+            )
             messages.success(request, "Booking status updated.")
             return redirect('admin_bookings')
 
@@ -790,19 +798,28 @@ def admin_users(request):
     else:
         users = users.order_by('-date_joined')
 
-    # ---------- Recent activity feed (reuse admin_dashboard logic) ----------
+    # ---------- Recent activity feed ----------
     activity_items = []
     for user in User.objects.filter(role='customer').order_by('-date_joined')[:5]:
-        activity_items.append({'type': 'user', 'date': user.date_joined, 'detail': f"User {user.username} registered"})
-    for vehicle in Vehicle.objects.select_related('user').order_by('-created_at')[:5]:
-        activity_items.append({'type': 'vehicle', 'date': vehicle.created_at, 'detail': f"Vehicle {vehicle.vehicle_number} added by {vehicle.user.username}"})
+        activity_items.append({
+            'type': 'user',
+            'date': user.date_joined,
+            'detail': f"Customer {user.username} registered",
+        })
     for booking in ServiceBooking.objects.select_related('user', 'vehicle').order_by('-created_at')[:5]:
-        activity_items.append({'type': 'booking', 'date': booking.created_at, 'detail': f"Booking {booking.id} created by {booking.user.username}"})
+        activity_items.append({
+            'type': 'booking',
+            'date': booking.created_at,
+            'detail': f"Booking #{booking.id} created by {booking.user.username}",
+        })
     for payment in Payment.objects.select_related('booking__user').order_by('-paid_at')[:5]:
-        activity_items.append({'type': 'payment', 'date': payment.paid_at, 'detail': f"Payment {payment.transaction_id} for {payment.booking.user.username}"})
-    for invoice in Invoice.objects.select_related('booking__user').order_by('-generated_at')[:5]:
-        activity_items.append({'type': 'invoice', 'date': invoice.generated_at, 'detail': f"Invoice {invoice.invoice_number} for {invoice.booking.user.username}"})
+        activity_items.append({
+            'type': 'payment',
+            'date': payment.paid_at,
+            'detail': f"Payment {payment.transaction_id} for {payment.booking.user.username}",
+        })
     activity_items.sort(key=lambda x: x['date'], reverse=True)
+    activity_items = activity_items[:5]
 
     context = {
         'total_customers': total_customers,
@@ -1047,8 +1064,11 @@ def admin_vehicle_delete(request, pk):
 @login_required
 @admin_required
 def admin_payment_detail(request, pk):
-    """Placeholder view for payment detail. Redirects to payments list."""
-    return redirect('admin_payments')
+    payment = get_object_or_404(
+        Payment.objects.select_related('booking__user', 'booking__vehicle', 'booking__service_type'),
+        pk=pk
+    )
+    return render(request, 'service/admin/admin_payment_detail.html', {'payment': payment})
 
 @login_required
 @admin_required
@@ -1059,8 +1079,11 @@ def admin_invoice_detail(request, pk):
 @login_required
 @admin_required
 def admin_booking_detail(request, pk):
-    """Placeholder view for booking detail. Redirects to bookings list."""
-    return redirect('admin_bookings')
+    booking = get_object_or_404(
+        ServiceBooking.objects.select_related('user', 'vehicle', 'service_type').prefetch_related('service_types'),
+        pk=pk
+    )
+    return render(request, 'service/admin/admin_booking_detail.html', {'booking': booking})
 
 @login_required
 @admin_required
@@ -1071,7 +1094,16 @@ def admin_booking_update(request, pk):
 @login_required
 @admin_required
 def admin_booking_cancel(request, pk):
-    """Placeholder view for booking cancellation. Redirects to bookings list."""
+    booking = get_object_or_404(ServiceBooking, pk=pk)
+    if request.method == 'POST':
+        booking.status = 'cancelled'
+        booking.save(update_fields=['status', 'updated_at'])
+        send_notification(
+            booking.user,
+            "Booking Cancelled",
+            f"Your booking for {booking.vehicle.vehicle_number} has been cancelled by the admin."
+        )
+        messages.success(request, f"Booking #{booking.id} cancelled.")
     return redirect('admin_bookings')
 
 @login_required

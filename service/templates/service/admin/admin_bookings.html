@@ -37,18 +37,27 @@
                         <td class="px-4">{{ booking.scheduled_date|date:"M d, Y" }}</td>
                         <td class="px-4">
                             <span class="status-badge status-{{ booking.status }}">
-                                {{ booking.get_status_display }}
+                                {% if booking.status == 'pending' %}
+                                    Booked
+                                {% elif booking.status == 'approved' or booking.status == 'confirmed' %}
+                                    Confirmed
+                                {% elif booking.status == 'in_progress' %}
+                                    In Service
+                                {% elif booking.status == 'completed' %}
+                                    Completed
+                                {% else %}
+                                    Cancelled
+                                {% endif %}
                             </span>
                         </td>
                         <td class="px-4 text-center">
-                            <!-- Update Status Form -->
                             <form method="post" action="{% url 'admin_bookings' %}" class="d-flex justify-content-center align-items-center">
                                 {% csrf_token %}
                                 <input type="hidden" name="booking_id" value="{{ booking.id }}">
                                 <select name="status" class="form-select form-select-sm glass-input d-inline-block w-auto me-2">
-                                    <option value="pending" {% if booking.status == 'pending' %}selected{% endif %}>Pending</option>
-                                    <option value="approved" {% if booking.status == 'approved' %}selected{% endif %}>Approved</option>
-                                    <option value="in_progress" {% if booking.status == 'in_progress' %}selected{% endif %}>In Progress</option>
+                                    <option value="booked" {% if booking.status == 'pending' %}selected{% endif %}>Booked</option>
+                                    <option value="confirmed" {% if booking.status == 'approved' or booking.status == 'confirmed' %}selected{% endif %}>Confirmed</option>
+                                    <option value="in_service" {% if booking.status == 'in_progress' %}selected{% endif %}>In Service</option>
                                     <option value="completed" {% if booking.status == 'completed' %}selected{% endif %}>Completed</option>
                                     <option value="cancelled" {% if booking.status == 'cancelled' %}selected{% endif %}>Cancelled</option>
                                 </select>

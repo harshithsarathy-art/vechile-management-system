@@ -30,6 +30,7 @@
     width: 100%;
     position: static;
   }
+
 }
 
 /* =============================== */
@@ -49,6 +50,42 @@
   background: linear-gradient(145deg, rgba(15, 22, 42, 0.85), rgba(6, 8, 20, 0.95));
   border: 1px solid rgba(0, 102, 255, 0.15);
   box-shadow: 0 16px 40px rgba(0,0,0,0.4), 0 0 20px rgba(0, 102, 255, 0.08);
+}
+
+.booking-summary-card {
+  position: sticky;
+  top: 100px;
+}
+
+.booking-summary-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  margin-bottom: 1.1rem;
+}
+
+.booking-summary-eyebrow {
+  color: #8bdcff;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  font-size: 0.7rem;
+  font-weight: 800;
+  margin-bottom: 0.35rem;
+}
+
+.booking-summary-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.4rem 0.7rem;
+  border-radius: 999px;
+  background: rgba(0, 102, 255, 0.12);
+  border: 1px solid rgba(0, 150, 255, 0.18);
+  color: #8bdcff;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 
 .section-title {
@@ -167,7 +204,7 @@
   box-shadow: 0 4px 12px rgba(0, 102, 255, 0.3);
 }
 
-/* Priority & Pickup Options */
+/* Pickup Options */
 .option-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -201,25 +238,6 @@
   font-size: 0.75rem;
   color: rgba(192, 199, 209, 0.5);
 }
-
-/* Priority specific colors on check */
-.radio-card.priority-normal input:checked ~ .option-content {
-  border-color: #10b981;
-  background: rgba(16, 185, 129, 0.1);
-}
-.radio-card.priority-normal input:checked ~ .option-content .title { color: #10b981; }
-
-.radio-card.priority-urgent input:checked ~ .option-content {
-  border-color: #f59e0b;
-  background: rgba(245, 158, 11, 0.1);
-}
-.radio-card.priority-urgent input:checked ~ .option-content .title { color: #f59e0b; }
-
-.radio-card.priority-emergency input:checked ~ .option-content {
-  border-color: #ef4444;
-  background: rgba(239, 68, 68, 0.1);
-}
-.radio-card.priority-emergency input:checked ~ .option-content .title { color: #ef4444; }
 
 /* Pickup specific colors on check */
 .radio-card.pickup-option input:checked ~ .option-content {
@@ -259,10 +277,16 @@
   text-align: right;
 }
 
-.summary-value.placeholder {
-  color: rgba(192, 199, 209, 0.3);
-  font-style: italic;
-  font-weight: 400;
+.summary-placeholder {
+  color: rgba(192, 199, 209, 0.58);
+  font-weight: 600;
+}
+
+#confirmBookingBtn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  box-shadow: none;
+  filter: grayscale(0.2);
 }
 
 .price-breakdown {

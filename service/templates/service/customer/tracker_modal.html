@@ -1,0 +1,298 @@
+{% extends 'service/base.html' %}
+{% load static %}
+
+{% block title %}Track Service | VelisCore{% endblock %}
+
+{% block extra_css %}
+<style>
+  .tracker-page {
+    min-height: calc(100vh - 120px);
+    margin: -1.25rem -0.75rem 0;
+    padding: clamp(14px, 1.8vw, 20px);
+    background:
+      radial-gradient(circle at top left, rgba(0, 102, 255, 0.14), transparent 36%),
+      radial-gradient(circle at top right, rgba(0, 217, 255, 0.08), transparent 30%),
+      linear-gradient(145deg, #050814 0%, #071026 52%, #040711 100%);
+    color: #f8fbff;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  }
+
+  .tracker-shell {
+    border: 1px solid rgba(0, 140, 255, 0.24);
+    border-radius: 22px;
+    background:
+      linear-gradient(180deg, rgba(18, 28, 55, 0.95), rgba(8, 14, 32, 0.92)),
+      rgba(10, 16, 36, 0.74);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.42), 0 0 20px rgba(0, 102, 255, 0.14);
+    backdrop-filter: blur(16px) saturate(140%);
+    overflow: hidden;
+  }
+
+  .tracker-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 18px 20px 14px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .tracker-header h1 {
+    margin: 0;
+    font-size: clamp(1.5rem, 2.9vw, 2.4rem);
+    font-weight: 900;
+    letter-spacing: -0.02em;
+  }
+
+  .tracker-header p {
+    margin: 6px 0 0;
+    color: #b8c6dc;
+    font-size: 0.92rem;
+  }
+
+  .tracker-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 34px;
+    padding: 7px 12px;
+    border-radius: 999px;
+    border: 1px solid rgba(0, 217, 255, 0.22);
+    background: rgba(255, 255, 255, 0.05);
+    color: #dbeafe;
+    font-size: 0.78rem;
+    font-weight: 850;
+    white-space: nowrap;
+  }
+
+  .tracker-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(290px, 0.9fr);
+    gap: 14px;
+    padding: 16px 20px 18px;
+  }
+
+  .tracker-card {
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 18px;
+    background: rgba(255, 255, 255, 0.045);
+    padding: 14px;
+  }
+
+  .tracker-card h2 {
+    margin: 0 0 12px;
+    font-size: 0.82rem;
+    font-weight: 850;
+    text-transform: uppercase;
+    letter-spacing: 0.09em;
+    color: #9aa9bf;
+  }
+
+  .tracker-step-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .tracker-step {
+    display: grid;
+    grid-template-columns: 14px minmax(0, 1fr) auto;
+    gap: 10px;
+    align-items: center;
+    padding: 10px 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  }
+
+  .tracker-step:last-child { border-bottom: 0; padding-bottom: 2px; }
+
+  .tracker-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #27364f;
+    border: 2px solid rgba(255, 255, 255, 0.12);
+    box-shadow: 0 0 0 rgba(0, 217, 255, 0);
+    margin-left: 2px;
+  }
+
+  .tracker-step.is-complete .tracker-dot {
+    background: #00d9ff;
+    border-color: #ffffff;
+    box-shadow: 0 0 12px rgba(0, 217, 255, 0.38);
+  }
+
+  .tracker-step strong {
+    display: block;
+    color: #ffffff;
+    font-size: 0.94rem;
+    font-weight: 850;
+    line-height: 1.2;
+  }
+
+  .tracker-status {
+    color: #9aa9bf;
+    font-size: 0.78rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    white-space: nowrap;
+  }
+
+  .tracker-summary {
+    display: grid;
+    gap: 10px;
+  }
+
+  .tracker-summary-item {
+    padding: 12px 14px;
+    border-radius: 14px;
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    background: rgba(6, 10, 24, 0.58);
+  }
+
+  .tracker-summary-item label {
+    display: block;
+    margin-bottom: 5px;
+    color: #9aa9bf;
+    font-size: 0.7rem;
+    font-weight: 850;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .tracker-summary-item strong {
+    color: #ffffff;
+    font-size: 0.94rem;
+    font-weight: 850;
+    line-height: 1.35;
+    word-break: break-word;
+  }
+
+  .tracker-status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    min-height: 34px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1px solid rgba(0, 217, 255, 0.22);
+    background: rgba(0, 102, 255, 0.14);
+    color: #dbeafe;
+    font-size: 0.78rem;
+    font-weight: 850;
+    text-transform: capitalize;
+  }
+
+  .tracker-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 0 20px 20px;
+  }
+
+  .tracker-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 38px;
+    padding: 8px 14px;
+    border-radius: 12px;
+    border: 1px solid rgba(0, 217, 255, 0.22);
+    color: #ffffff;
+    background: linear-gradient(135deg, #0066ff, #00d9ff);
+    font-weight: 850;
+    text-decoration: none !important;
+  }
+
+  @media (max-width: 992px) {
+    .tracker-grid { grid-template-columns: 1fr; }
+  }
+
+  @media (max-width: 576px) {
+    .tracker-header {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .tracker-step {
+      grid-template-columns: 14px minmax(0, 1fr);
+    }
+
+    .tracker-status {
+      grid-column: 2;
+      margin-top: -2px;
+    }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="tracker-page">
+  <div class="tracker-shell">
+    <header class="tracker-header">
+      <div>
+        <h1>Track Service</h1>
+        <p>{{ booking.vehicle.brand }} {{ booking.vehicle.model }} - {{ booking.vehicle.vehicle_number }}</p>
+      </div>
+      <div class="tracker-chip">
+        <i class="fas fa-circle-notch"></i>
+        <span>{{ booking.get_status_display }}</span>
+      </div>
+    </header>
+
+    <div class="tracker-grid">
+      <div class="tracker-card">
+        <h2>Timeline</h2>
+        <div class="tracker-step-list">
+          {% for step in steps %}
+            <div class="tracker-step {% if step.status == 'completed' %}is-complete{% endif %}">
+              <span class="tracker-dot"></span>
+              <div>
+                <strong>{{ step.name }}</strong>
+                <span class="tracker-status">{% if step.status == 'completed' %}Completed{% else %}Pending{% endif %}</span>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="tracker-card">
+        <h2>Booking Details</h2>
+        <div class="tracker-summary">
+          <div class="tracker-summary-item">
+            <label>Service Type</label>
+            <strong>
+              {% if booking.service_type %}
+                {{ booking.service_type.name }}
+              {% else %}
+                Service
+              {% endif %}
+            </strong>
+          </div>
+          <div class="tracker-summary-item">
+            <label>Vehicle</label>
+            <strong>{{ booking.vehicle.brand }} {{ booking.vehicle.model }} - {{ booking.vehicle.vehicle_number }}</strong>
+          </div>
+          <div class="tracker-summary-item">
+            <label>Booking Date</label>
+            <strong>{{ booking.created_at|date:"d M Y" }}</strong>
+          </div>
+          <div class="tracker-summary-item">
+            <label>Payment Status</label>
+            <strong>
+              <span class="tracker-status-pill">{{ booking.payment_status|default:"unpaid" }}</span>
+            </strong>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tracker-actions">
+      <a href="{% url 'service_history' %}" class="tracker-back">
+        <i class="fas fa-arrow-left"></i>
+        <span>Back to History</span>
+      </a>
+    </div>
+  </div>
+</section>
+{% endblock %}

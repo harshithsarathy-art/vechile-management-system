@@ -1,184 +1,935 @@
 {% extends 'service/base.html' %}
 {% load static %}
 
-{% block title %}Invoice | VelisCore{% endblock %}
+{% block title %}Invoice Details | VelisCore{% endblock %}
 
 {% block content %}
-<div class="invoice-page d-flex justify-content-center py-5 fade-in">
-  <div class="col-lg-9">
-    <!-- Header with branding and status -->
-    <div class="invoice-header d-flex justify-content-between align-items-center mb-4">
-      <div class="d-flex align-items-center">
-        <h2 class="fw-bold text-white mb-0"><i class="fas fa-file-invoice-dollar text-accent me-2"></i>Invoice</h2>
-      </div>
-      <div class="text-end">
-        <h5 class="text-uppercase text-muted mb-1">Invoice #{{ invoice.invoice_number|default:"PENDING" }}</h5>
-        <p class="mb-0 fw-bold text-white">{{ invoice.generated_at|date:"M d, Y"|default:booking.created_at|date:"M d, Y" }}</p>
-        <span class="status-badge {% if booking.payment_status == 'paid' %}status-paid{% elif booking.payment_status == 'pending' %}status-pending{% else %}status-failed{% endif %}">{{ booking.payment_status|upper }}</span>
-      </div>
-    </div>
-    <!-- Main invoice content -->
-    <div class="glass-panel invoice-panel p-5">
-      <!-- Customer & Vehicle Details -->
-      <div class="row mb-5">
-        <div class="col-sm-6">
-          <h6 class="text-uppercase text-muted small fw-bold mb-2">Billed To:</h6>
-          <p class="mb-0 fw-bold text-white">{{ user.full_name|default:user.username }}</p>
-          <p class="mb-0 text-muted text-white-70">{{ user.email }}</p>
-          <p class="mb-0 text-muted text-white-70">{{ user.phone|default:"" }}</p>
-        </div>
-        <div class="col-sm-6 text-end">
-          <h6 class="text-uppercase text-muted small fw-bold mb-2">Vehicle Details:</h6>
-          <p class="mb-0 fw-bold text-white">{{ booking.vehicle.brand }} {{ booking.vehicle.model }}</p>
-          <p class="mb-0 text-muted text-white-70">Reg No: {{ booking.vehicle.vehicle_number }}</p>
-        </div>
-      </div>
-      <!-- Service Items Table -->
-      <div class="table-responsive mb-5">
-        <table class="table table-borderless text-white">
-          <thead class="bg-transparent">
-            <tr>
-              <th class="py-3 text-white-70">Description</th>
-              <th class="text-end py-3 text-white-70">Amount</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr class="border-bottom border-dark-25">
-              <td class="py-3">
-                <strong class="text-white">{{ booking.service_type.name }}</strong>
-                <p class="text-muted small mb-0 mt-1 text-white-50">Scheduled for: {{ booking.scheduled_date }}</p>
-                {% if booking.additional_notes %}
-                <p class="text-muted small mb-0 mt-1 text-white-50">Notes: {{ booking.additional_notes }}</p>
-                {% endif %}
-              </td>
-              <td class="text-end py-3 fw-bold text-white">₹{{ booking.cost }}</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-      <!-- Payment Summary -->
-      <div class="row justify-content-end mb-4">
-        <div class="col-sm-5">
-          <table class="table table-borderless text-white">
-            <tr>
-              <td class="fw-bold">Subtotal:</td>
-              <td class="text-end">₹{{ booking.cost }}</td>
-            </tr>
-            <tr>
-              <td class="fw-bold">Tax (0%):</td>
-              <td class="text-end">₹0.00</td>
-            </tr>
-            <tr class="border-top border-dark">
-              <td class="fw-bold fs-5">Total Paid:</td>
-              <td class="text-end fs-5 fw-bold text-success">₹{{ booking.cost }}</td>
-            </tr>
-          </table>
-        </div>
-      </div>
-      <!-- Action Buttons -->
-      <div class="d-flex justify-content-end gap-3">
-        <button class="btn btn-outline-premium" onclick="window.print()"><i class="fas fa-print me-2"></i>Print / Save PDF</button>
-        <a href="{% url 'customer_dashboard' %}" class="btn btn-premium-cyan"><i class="fas fa-arrow-left me-2"></i>Back to Dashboard</a>
-      </div>
-      <!-- Footer -->
-      <div class="text-center mt-5 pt-4 border-top">
-        <p class="text-muted small mb-0">Thank you for choosing VelisCore. Drive safely!</p>
-      </div>
-    </div>
-  </div>
-</div>
-    <div class="col-lg-8">
-        <div class="d-flex justify-content-between align-items-center mb-4">
-            <h2 class="fw-bold"><i class="fas fa-file-invoice-dollar text-accent me-2"></i>Invoice Details</h2>
-            <button class="btn btn-outline-premium" onclick="window.print()"><i class="fas fa-print me-2"></i>Print / Save PDF</button>
-        </div>
-        
-        <div class="glass-panel bg-white text-dark p-5" id="printable-invoice">
-            <!-- Header -->
-            <div class="row mb-5 border-bottom pb-4">
-                <div class="col-sm-6">
-                    <h3 class="fw-bold text-primary mb-0">Velis<span class="text-info">Core</span></h3>
-                    <p class="text-muted small">Premium Vehicle Services</p>
-                </div>
-                <div class="col-sm-6 text-end">
-                    <h4 class="text-uppercase text-muted mb-1">Invoice</h4>
-                    <p class="mb-0 fw-bold">#{{ invoice.invoice_number|default:"PENDING" }}</p>
-                    <p class="text-muted small">Date: {{ invoice.generated_at|date:"M d, Y"|default:booking.created_at|date:"M d, Y" }}</p>
+<section class="vc-invoice-page fade-in">
+    <div class="vc-invoice-shell">
+        <header class="vc-invoice-hero">
+            <div>
+                <div class="vc-eyebrow">Customer billing</div>
+                <div class="vc-title-row">
+                    <h1>Invoice Details</h1>
+                    <span class="vc-invoice-badge">#{{ invoice.invoice_number|default:"PENDING" }}</span>
+                    <span class="vc-status-pill vc-status-{{ booking.payment_status|default:'pending'|lower }}">
+                        {{ booking.payment_status|default:"PENDING"|upper }}
+                    </span>
                 </div>
             </div>
-            
-            <!-- Customer & Vehicle Details -->
-            <div class="row mb-5">
-                <div class="col-sm-6">
-                    <h6 class="text-uppercase text-muted small fw-bold">Billed To:</h6>
-                    <p class="mb-0 fw-bold">{{ user.full_name|default:user.username }}</p>
-                    <p class="mb-0 text-muted">{{ user.email }}</p>
-                    <p class="mb-0 text-muted">{{ user.phone|default:"" }}</p>
-                </div>
-                <div class="col-sm-6 text-end">
-                    <h6 class="text-uppercase text-muted small fw-bold">Vehicle Details:</h6>
-                    <p class="mb-0 fw-bold">{{ booking.vehicle.brand }} {{ booking.vehicle.model }}</p>
-                    <p class="mb-0 text-muted">Reg No: {{ booking.vehicle.vehicle_number }}</p>
-                </div>
+            <div class="vc-header-actions">
+                <a href="{% url 'customer_dashboard' %}" class="vc-action vc-action-ghost">
+                    <i class="fas fa-arrow-left"></i>
+                    <span>Back</span>
+                </a>
+                <a href="{% url 'download_invoice' booking.id %}" class="vc-action vc-action-muted">
+                    <i class="fas fa-file-arrow-down"></i>
+                    <span>Download PDF</span>
+                </a>
+                <button type="button" class="vc-action vc-action-primary" onclick="window.print()">
+                    <i class="fas fa-print"></i>
+                    <span>Print Invoice</span>
+                </button>
             </div>
-            
-            <!-- Service Items -->
-            <div class="table-responsive mb-5">
-                <table class="table table-striped table-borderless">
-                    <thead class="bg-light">
-                        <tr>
-                            <th class="py-3">Description</th>
-                            <th class="text-end py-3">Amount</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr>
-                            <td class="py-3">
-                                <strong>{{ booking.service_type.name }}</strong>
-                                <p class="text-muted small mb-0 mt-1">Scheduled for: {{ booking.scheduled_date }}</p>
-                                {% if booking.additional_notes %}
-                                <p class="text-muted small mb-0 mt-1">Notes: {{ booking.additional_notes }}</p>
-                                {% endif %}
-                            </td>
-                            <td class="text-end py-3 fw-bold">${{ booking.cost }}</td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-            
-            <!-- Total -->
-            <div class="row justify-content-end">
-                <div class="col-sm-5">
-                    <table class="table table-borderless">
-                        <tr>
-                            <td class="fw-bold">Subtotal:</td>
-                            <td class="text-end">${{ booking.cost }}</td>
-                        </tr>
-                        <tr>
-                            <td class="fw-bold">Tax (0%):</td>
-                            <td class="text-end">$0.00</td>
-                        </tr>
-                        <tr class="border-top border-dark">
-                            <td class="fw-bold fs-5">Total Paid:</td>
-                            <td class="text-end fs-5 fw-bold text-success">${{ booking.cost }}</td>
-                        </tr>
+        </header>
+
+        <article class="vc-invoice-sheet" id="printable-invoice">
+            <section class="vc-sheet-header">
+                <div class="vc-brand-block">
+                    <div class="vc-logo-mark">
+                        <i class="fas fa-layer-group"></i>
+                    </div>
+                    <div>
+                        <h2>Velis<span>Core</span></h2>
+                        <p>Premium Vehicle Services</p>
+                        <ul>
+                            <li>support@veliscore.com</li>
+                            <li>+91 98765 43210</li>
+                        </ul>
+                    </div>
+                </div>
+                <dl class="vc-invoice-meta">
+                    <div>
+                        <dt>Invoice Number</dt>
+                        <dd>#{{ invoice.invoice_number|default:"PENDING" }}</dd>
+                    </div>
+                    <div>
+                        <dt>Invoice Date</dt>
+                        <dd>{% if invoice and invoice.generated_at %}{{ invoice.generated_at|date:"M d, Y" }}{% else %}{{ booking.created_at|date:"M d, Y" }}{% endif %}</dd>
+                    </div>
+                    <div>
+                        <dt>Payment Date</dt>
+                        <dd>{{ booking.payment.paid_at|date:"M d, Y"|default:"Not paid yet" }}</dd>
+                    </div>
+                    <div>
+                        <dt>Payment Method</dt>
+                        <dd>{{ booking.payment.payment_method|default:"Pending" }}</dd>
+                    </div>
+                </dl>
+            </section>
+
+            <section class="vc-info-grid">
+                <div class="vc-info-card">
+                    <div class="vc-card-kicker">Customer Details</div>
+                    <h3>{{ user.full_name|default:user.username }}</h3>
+                    <div class="vc-detail-list">
+                        <div>
+                            <span>Email</span>
+                            <strong>{{ user.email|default:"Not provided" }}</strong>
+                        </div>
+                        <div>
+                            <span>Phone</span>
+                            <strong>{{ user.phone|default:"Not provided" }}</strong>
+                        </div>
+                    </div>
+                </div>
+                <div class="vc-info-card">
+                    <div class="vc-card-kicker">Vehicle Details</div>
+                    <h3>{{ booking.vehicle.brand }} {{ booking.vehicle.model }}</h3>
+                    <div class="vc-detail-list">
+                        <div>
+                            <span>Registration Number</span>
+                            <strong>{{ booking.vehicle.vehicle_number }}</strong>
+                        </div>
+                        <div>
+                            <span>Fuel Type</span>
+                            <strong>{{ booking.vehicle.fuel_type }}</strong>
+                        </div>
+                        <div>
+                            <span>Mileage</span>
+                            <strong>{{ booking.vehicle.mileage }} km</strong>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="vc-section">
+                <div class="vc-section-heading">
+                    <div>
+                        <span>Service Summary</span>
+                        <h3>Scheduled vehicle care</h3>
+                    </div>
+                </div>
+                <div class="vc-table-wrap">
+                    <table class="vc-service-table">
+                        <thead>
+                            <tr>
+                                <th>Service Name</th>
+                                <th>Service Category</th>
+                                <th>Scheduled Date</th>
+                                <th>Priority</th>
+                                <th>Amount</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td data-label="Service Name">
+                                    <strong>{{ booking.service_type.name|default:"Vehicle Service" }}</strong>
+                                    {% if booking.additional_notes %}
+                                        <small>{{ booking.additional_notes }}</small>
+                                    {% endif %}
+                                </td>
+                                <td data-label="Service Category">{{ booking.service_type.duration|default:"Premium Care" }}</td>
+                                <td data-label="Scheduled Date">{{ booking.scheduled_date|date:"M d, Y" }}</td>
+                                <td data-label="Priority">
+                                    <span class="vc-mini-pill vc-priority-{{ booking.priority }}">{{ booking.get_priority_display }}</span>
+                                </td>
+                                <td data-label="Amount" class="vc-money">&#8377;{{ booking.cost }}</td>
+                            </tr>
+                        </tbody>
                     </table>
                 </div>
-            </div>
-            
-            <!-- Footer -->
-            <div class="text-center mt-5 pt-4 border-top">
-                <p class="text-muted small mb-0">Thank you for choosing VelisCore. Drive safely!</p>
-            </div>
-        </div>
+            </section>
+
+            <section class="vc-finance-grid">
+                <div class="vc-breakdown">
+                    <div class="vc-section-heading">
+                        <div>
+                            <span>Price Breakdown</span>
+                            <h3>Final billing summary</h3>
+                        </div>
+                    </div>
+                    <div class="vc-price-lines">
+                        <div>
+                            <span>Base Service Cost</span>
+                            <strong>&#8377;{{ booking.cost }}</strong>
+                        </div>
+                        <div>
+                            <span>Pickup &amp; Drop Charge</span>
+                            <strong>{% if booking.pickup_option == 'center' %}Included{% else %}&#8377;0.00{% endif %}</strong>
+                        </div>
+                        <div>
+                            <span>Priority Charge</span>
+                            <strong>{% if booking.priority == 'normal' %}&#8377;0.00{% else %}Included{% endif %}</strong>
+                        </div>
+                        <div>
+                            <span>Tax</span>
+                            <strong>&#8377;0.00</strong>
+                        </div>
+                        <div>
+                            <span>Discount</span>
+                            <strong>&#8377;0.00</strong>
+                        </div>
+                    </div>
+                    <div class="vc-grand-total">
+                        <span>Grand Total</span>
+                        <strong>&#8377;{{ booking.final_price|default:booking.cost }}</strong>
+                    </div>
+                </div>
+
+                <aside class="vc-payment-card">
+                    <div class="vc-card-kicker">Payment Information</div>
+                    <div class="vc-payment-status">
+                        <span class="vc-status-pill vc-status-{{ booking.payment_status|default:'pending'|lower }}">
+                            {{ booking.payment_status|default:"PENDING"|upper }}
+                        </span>
+                    </div>
+                    <div class="vc-detail-list">
+                        <div>
+                            <span>Transaction ID</span>
+                            <strong>{{ booking.payment.transaction_id|default:"Not available" }}</strong>
+                        </div>
+                        <div>
+                            <span>Payment Method</span>
+                            <strong>{{ booking.payment.payment_method|default:"Pending" }}</strong>
+                        </div>
+                        <div>
+                            <span>Paid On</span>
+                            <strong>{{ booking.payment.paid_at|date:"M d, Y h:i A"|default:"Not paid yet" }}</strong>
+                        </div>
+                    </div>
+                </aside>
+            </section>
+
+            <section class="vc-section">
+                <div class="vc-section-heading">
+                    <div>
+                        <span>Service Timeline</span>
+                        <h3>Booking progress</h3>
+                    </div>
+                </div>
+                <div class="vc-timeline">
+                    <div class="vc-timeline-step is-complete">
+                        <span><i class="fas fa-check"></i></span>
+                        <div>
+                            <strong>Booking Created</strong>
+                            <small>{{ booking.created_at|date:"M d, Y" }}</small>
+                        </div>
+                    </div>
+                    <div class="vc-timeline-step {% if booking.payment_status == 'paid' %}is-complete{% endif %}">
+                        <span><i class="fas fa-check"></i></span>
+                        <div>
+                            <strong>Payment Completed</strong>
+                            <small>{{ booking.payment.paid_at|date:"M d, Y"|default:"Awaiting confirmation" }}</small>
+                        </div>
+                    </div>
+                    <div class="vc-timeline-step {% if booking.status == 'approved' or booking.status == 'in_progress' or booking.status == 'completed' or booking.status == 'confirmed' %}is-complete{% endif %}">
+                        <span><i class="fas fa-check"></i></span>
+                        <div>
+                            <strong>Service Scheduled</strong>
+                            <small>{{ booking.scheduled_date|date:"M d, Y" }}</small>
+                        </div>
+                    </div>
+                    <div class="vc-timeline-step {% if booking.status == 'completed' %}is-complete{% endif %}">
+                        <span><i class="fas fa-check"></i></span>
+                        <div>
+                            <strong>Service Completed</strong>
+                            <small>{{ booking.get_status_display }}</small>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <footer class="vc-sheet-footer">
+                <p>Thank you for choosing VelisCore. Precision service for vehicles that deserve the best.</p>
+            </footer>
+        </article>
+
     </div>
-</div>
+</section>
 
 <style>
-@media print {
-    body * { visibility: hidden; }
-    #printable-invoice, #printable-invoice * { visibility: visible; }
-    #printable-invoice { position: absolute; left: 0; top: 0; width: 100%; }
-}
+    .vc-invoice-page {
+        min-height: calc(100vh - 120px);
+        margin: -1.5rem -0.75rem 0;
+        padding: clamp(48px, 5vw, 64px) clamp(40px, 5vw, 60px);
+        background:
+            radial-gradient(circle at top center, rgba(0,140,255,0.08), transparent 60%),
+            radial-gradient(circle at 12% 4%, rgba(0, 102, 255, 0.18), transparent 34%),
+            radial-gradient(circle at 88% 0%, rgba(6, 182, 212, 0.14), transparent 30%),
+            linear-gradient(145deg, #050712 0%, #090f1e 48%, #040711 100%);
+        color: #eef5ff;
+        font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+
+    .vc-invoice-shell {
+        max-width: 1180px;
+        margin: 0 auto;
+    }
+
+    .vc-invoice-hero,
+    .vc-title-row,
+    .vc-header-actions {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .vc-invoice-hero {
+        justify-content: space-between;
+        margin-bottom: 22px;
+    }
+
+    .vc-eyebrow,
+    .vc-card-kicker,
+    .vc-section-heading span {
+        color: #5f77a0;
+        font-size: 0.72rem;
+        font-weight: 800;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+    }
+
+    .vc-title-row {
+        flex-wrap: wrap;
+        margin-top: 8px;
+    }
+
+    .vc-title-row h1 {
+        margin: 0;
+        color: #ffffff;
+        font-size: clamp(2rem, 3.4vw, 3rem);
+        font-weight: 800;
+        letter-spacing: 0;
+    }
+
+    .vc-invoice-badge,
+    .vc-status-pill,
+    .vc-mini-pill {
+        display: inline-flex;
+        align-items: center;
+        width: fit-content;
+        min-height: 30px;
+        border-radius: 999px;
+        font-size: 0.76rem;
+        font-weight: 800;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        white-space: nowrap;
+    }
+
+    .vc-invoice-badge {
+        max-width: min(100%, 320px);
+        padding: 7px 11px;
+        color: #cfe0ff;
+        background: rgba(255, 255, 255, 0.07);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        font-size: 0.72rem;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .vc-status-pill {
+        padding: 7px 12px;
+        border: 1px solid rgba(148, 163, 184, 0.28);
+        color: #cbd5e1;
+        background: rgba(148, 163, 184, 0.1);
+    }
+
+    .vc-status-paid,
+    .vc-status-success {
+        color: #047857;
+        background: #d1fae5;
+        border-color: #a7f3d0;
+    }
+
+    .vc-status-pending,
+    .vc-status-unpaid {
+        color: #92400e;
+        background: #fef3c7;
+        border-color: #fde68a;
+    }
+
+    .vc-status-failed {
+        color: #991b1b;
+        background: #fee2e2;
+        border-color: #fecaca;
+    }
+
+    .vc-header-actions {
+        justify-content: flex-end;
+        flex-wrap: wrap;
+        position: sticky;
+        top: 20px;
+        z-index: 20;
+        padding: 8px;
+        border-radius: 16px;
+        background: rgba(5, 10, 24, 0.62);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        backdrop-filter: blur(14px);
+        box-shadow: 0 16px 34px rgba(0, 0, 0, 0.22);
+    }
+
+    .vc-action {
+        min-height: 40px;
+        border-radius: 12px;
+        padding: 9px 14px;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 9px;
+        font-size: 0.9rem;
+        font-weight: 800;
+        line-height: 1;
+        transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+
+    .vc-action:hover {
+        transform: translateY(-2px);
+        text-shadow: none;
+    }
+
+    .vc-action-primary {
+        color: #ffffff;
+        background: linear-gradient(135deg, #0066ff, #06b6d4);
+        border-color: rgba(125, 211, 252, 0.55);
+        box-shadow: 0 12px 26px rgba(0, 102, 255, 0.24);
+    }
+
+    .vc-action-muted,
+    .vc-action-ghost {
+        color: #dbeafe;
+        background: rgba(255, 255, 255, 0.07);
+    }
+
+    .vc-action-ghost {
+        color: #aebed4;
+    }
+
+    .vc-invoice-sheet {
+        width: min(85%, 940px);
+        max-width: 940px;
+        margin: 0 auto;
+        padding: clamp(22px, 3.2vw, 38px);
+        border-radius: 24px;
+        background:
+            radial-gradient(circle at top right, rgba(0,140,255,0.08), transparent 50%),
+            #f8fafc;
+        border: 1px solid rgba(15,23,42,0.08);
+        color: #111827;
+        box-shadow: 0 40px 120px rgba(0,0,0,0.35);
+    }
+
+    .vc-sheet-header {
+        display: grid;
+        grid-template-columns: 1.25fr 0.9fr;
+        gap: 22px;
+        padding-bottom: 24px;
+        border-bottom: 1px solid #e6ebf2;
+    }
+
+    .vc-brand-block {
+        display: flex;
+        gap: 14px;
+        align-items: flex-start;
+    }
+
+    .vc-logo-mark {
+        width: 54px;
+        height: 54px;
+        flex: 0 0 54px;
+        display: grid;
+        place-items: center;
+        border-radius: 16px;
+        color: #ffffff;
+        background: linear-gradient(145deg, #041026, #0066ff);
+        box-shadow: 0 18px 32px rgba(0, 102, 255, 0.28);
+    }
+
+    .vc-brand-block h2 {
+        margin: 0;
+        color: #07111f;
+        font-size: 1.65rem;
+        font-weight: 900;
+        letter-spacing: 0;
+    }
+
+    .vc-brand-block h2 span {
+        color: #0066ff;
+    }
+
+    .vc-brand-block p {
+        margin: 2px 0 10px;
+        color: #526071;
+        font-weight: 700;
+    }
+
+    .vc-brand-block ul {
+        display: grid;
+        gap: 3px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        color: #64748b;
+        font-size: 0.92rem;
+    }
+
+    .vc-invoice-meta {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+        margin: 0;
+    }
+
+    .vc-invoice-meta div,
+    .vc-info-card,
+    .vc-payment-card,
+    .vc-breakdown {
+        border: 1px solid #e6ebf2;
+        background: rgba(255, 255, 255, 0.72);
+        box-shadow: 0 10px 28px rgba(15, 23, 42, 0.05);
+    }
+
+    .vc-invoice-meta div {
+        padding: 12px;
+        border-radius: 12px;
+    }
+
+    .vc-invoice-meta dt,
+    .vc-detail-list span,
+    .vc-price-lines span {
+        color: #64748b;
+        font-size: 0.7rem;
+        font-weight: 800;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+    }
+
+    .vc-invoice-meta dd {
+        margin: 5px 0 0;
+        color: #0f172a;
+        font-size: 0.88rem;
+        font-weight: 800;
+        overflow-wrap: anywhere;
+    }
+
+    .vc-invoice-meta div:first-child dd {
+        max-width: 100%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .vc-info-grid,
+    .vc-finance-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+        margin-top: 20px;
+    }
+
+    .vc-info-card,
+    .vc-payment-card,
+    .vc-breakdown {
+        border-radius: 18px;
+        padding: 18px;
+    }
+
+    .vc-info-card h3,
+    .vc-section-heading h3 {
+        margin: 6px 0 0;
+        color: #0f172a;
+        font-size: 1.08rem;
+        font-weight: 900;
+        letter-spacing: 0;
+    }
+
+    .vc-detail-list,
+    .vc-price-lines {
+        display: grid;
+        gap: 10px;
+        margin-top: 14px;
+    }
+
+    .vc-detail-list div,
+    .vc-price-lines div {
+        display: flex;
+        justify-content: space-between;
+        gap: 16px;
+        padding-bottom: 10px;
+        border-bottom: 1px solid #eef2f7;
+    }
+
+    .vc-detail-list div:last-child,
+    .vc-price-lines div:last-child {
+        padding-bottom: 0;
+        border-bottom: 0;
+    }
+
+    .vc-detail-list strong,
+    .vc-price-lines strong {
+        color: #0f172a;
+        font-weight: 850;
+        text-align: right;
+        overflow-wrap: anywhere;
+    }
+
+    .vc-section {
+        margin-top: 24px;
+    }
+
+    .vc-section-heading {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 18px;
+        margin-bottom: 11px;
+    }
+
+    .vc-table-wrap {
+        overflow-x: auto;
+        border: 1px solid #e6ebf2;
+        border-radius: 16px;
+        background: rgba(255, 255, 255, 0.82);
+        box-shadow: 0 10px 28px rgba(15, 23, 42, 0.04);
+    }
+
+    .vc-service-table {
+        width: 100%;
+        min-width: 760px;
+        border-collapse: separate;
+        border-spacing: 0;
+    }
+
+    .vc-service-table th {
+        padding: 13px 16px;
+        color: #64748b;
+        background: #f4f7fb;
+        border-bottom: 1px solid #e6ebf2;
+        font-size: 0.74rem;
+        font-weight: 900;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        white-space: nowrap;
+    }
+
+    .vc-service-table td {
+        padding: 15px 16px;
+        color: #334155;
+        border-bottom: 1px solid #edf2f7;
+        font-weight: 700;
+        vertical-align: middle;
+    }
+
+    .vc-service-table tbody tr {
+        transition: background 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .vc-service-table tbody tr:hover {
+        background: #f8fbff;
+        box-shadow: inset 4px 0 0 #0066ff;
+    }
+
+    .vc-service-table td strong {
+        display: block;
+        color: #0f172a;
+        font-weight: 900;
+    }
+
+    .vc-service-table td small {
+        display: block;
+        margin-top: 5px;
+        color: #64748b;
+        font-weight: 600;
+    }
+
+    .vc-mini-pill {
+        min-height: 28px;
+        padding: 6px 10px;
+        color: #1d4ed8;
+        background: #dbeafe;
+        border: 1px solid #bfdbfe;
+    }
+
+    .vc-priority-urgent {
+        color: #92400e;
+        background: #fef3c7;
+        border-color: #fde68a;
+    }
+
+    .vc-priority-emergency {
+        color: #991b1b;
+        background: #fee2e2;
+        border-color: #fecaca;
+    }
+
+    .vc-money {
+        color: #0f172a !important;
+        font-weight: 950 !important;
+        text-align: right;
+        white-space: nowrap;
+    }
+
+    .vc-finance-grid {
+        grid-template-columns: 1.1fr 0.9fr;
+        align-items: start;
+    }
+
+    .vc-grand-total {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 18px;
+        margin-top: 18px;
+        padding: 20px 22px;
+        border-radius: 16px;
+        color: #ffffff;
+        background: linear-gradient(135deg, #003ea8 0%, #0066ff 56%, #06b6d4 100%);
+        box-shadow: 0 18px 38px rgba(0, 102, 255, 0.30), 0 0 22px rgba(6, 182, 212, 0.16);
+    }
+
+    .vc-grand-total span {
+        font-size: 0.86rem;
+        font-weight: 900;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        opacity: 0.8;
+    }
+
+    .vc-grand-total strong {
+        font-size: clamp(1.7rem, 3.2vw, 2.25rem);
+        font-weight: 950;
+        letter-spacing: 0;
+    }
+
+    .vc-payment-status {
+        margin-top: 10px;
+    }
+
+    .vc-timeline {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 0;
+        padding: 14px;
+        border: 1px solid #e6ebf2;
+        border-radius: 16px;
+        background: rgba(255, 255, 255, 0.82);
+        box-shadow: 0 10px 28px rgba(15, 23, 42, 0.04);
+    }
+
+    .vc-timeline-step {
+        position: relative;
+        display: grid;
+        grid-template-columns: 32px 1fr;
+        gap: 10px;
+        color: #94a3b8;
+    }
+
+    .vc-timeline-step:not(:last-child)::after {
+        content: "";
+        position: absolute;
+        top: 16px;
+        left: 32px;
+        right: 12px;
+        height: 2px;
+        background: #e2e8f0;
+    }
+
+    .vc-timeline-step.is-complete:not(:last-child)::after {
+        background: linear-gradient(90deg, #0066ff, #06b6d4);
+    }
+
+    .vc-timeline-step > span {
+        position: relative;
+        z-index: 1;
+        height: 32px;
+        width: 32px;
+        display: grid;
+        place-items: center;
+        border-radius: 999px;
+        color: #94a3b8;
+        background: #f1f5f9;
+        border: 1px solid #e2e8f0;
+    }
+
+    .vc-timeline-step.is-complete > span {
+        color: #ffffff;
+        background: linear-gradient(135deg, #0066ff, #06b6d4);
+        border-color: transparent;
+        box-shadow: 0 12px 24px rgba(0, 102, 255, 0.24);
+    }
+
+    .vc-timeline-step strong {
+        display: block;
+        color: #0f172a;
+        font-size: 0.92rem;
+        line-height: 1.25;
+        font-weight: 900;
+    }
+
+    .vc-timeline-step small {
+        display: block;
+        margin-top: 3px;
+        color: #64748b;
+        font-size: 0.78rem;
+        font-weight: 650;
+    }
+
+    .vc-sheet-footer {
+        margin-top: 24px;
+        padding-top: 18px;
+        border-top: 1px solid #e6ebf2;
+        text-align: center;
+    }
+
+    .vc-sheet-footer p {
+        margin: 0;
+        color: #64748b;
+        font-weight: 650;
+    }
+
+    @media (max-width: 992px) {
+        .vc-invoice-hero,
+        .vc-sheet-header,
+        .vc-info-grid,
+        .vc-finance-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .vc-invoice-hero {
+            display: grid;
+            align-items: start;
+        }
+
+        .vc-header-actions {
+            justify-content: flex-start;
+            width: fit-content;
+        }
+
+        .vc-timeline {
+            grid-template-columns: 1fr;
+            gap: 16px;
+        }
+
+        .vc-timeline-step:not(:last-child)::after {
+            top: 38px;
+            bottom: -16px;
+            left: 19px;
+            width: 2px;
+            height: auto;
+            right: auto;
+        }
+    }
+
+    @media (max-width: 640px) {
+        .vc-invoice-page {
+            margin: -1.5rem -0.75rem 0;
+            padding: 28px 14px 34px;
+        }
+
+        .vc-title-row h1 {
+            width: 100%;
+        }
+
+        .vc-header-actions {
+            display: grid;
+            grid-template-columns: 1fr;
+            width: 100%;
+        }
+
+        .vc-action {
+            width: 100%;
+        }
+
+        .vc-invoice-sheet {
+            width: 100%;
+            padding: 20px 16px;
+            border-radius: 18px;
+        }
+
+        .vc-brand-block,
+        .vc-detail-list div,
+        .vc-price-lines div,
+        .vc-grand-total {
+            display: grid;
+        }
+
+        .vc-invoice-meta {
+            grid-template-columns: 1fr;
+        }
+
+        .vc-table-wrap {
+            overflow: visible;
+        }
+
+        .vc-service-table,
+        .vc-service-table thead,
+        .vc-service-table tbody,
+        .vc-service-table th,
+        .vc-service-table td,
+        .vc-service-table tr {
+            display: block;
+            min-width: 0;
+        }
+
+        .vc-service-table thead {
+            display: none;
+        }
+
+        .vc-service-table tr {
+            padding: 12px 0;
+        }
+
+        .vc-service-table td {
+            display: flex;
+            justify-content: space-between;
+            gap: 18px;
+            padding: 11px 16px;
+            border-bottom: 1px solid #edf2f7;
+            text-align: right;
+        }
+
+        .vc-service-table td::before {
+            content: attr(data-label);
+            color: #64748b;
+            font-size: 0.72rem;
+            font-weight: 900;
+            letter-spacing: 0.08em;
+            text-align: left;
+            text-transform: uppercase;
+        }
+
+        .vc-service-table td:first-child {
+            display: grid;
+            text-align: left;
+        }
+    }
+
+    @media print {
+        body {
+            background: #ffffff !important;
+        }
+
+        body * {
+            visibility: hidden;
+        }
+
+        #printable-invoice,
+        #printable-invoice * {
+            visibility: visible;
+        }
+
+        #printable-invoice {
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 100%;
+            max-width: none;
+            border-radius: 0;
+            box-shadow: none;
+        }
+    }
 </style>
 {% endblock %}

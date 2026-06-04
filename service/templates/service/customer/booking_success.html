@@ -25,7 +25,15 @@
       <div class="row">
         <div class="col-sm-6 mb-3">
           <div class="text-silver small text-uppercase mb-1" style="letter-spacing: 1px;">Service</div>
-          <div class="text-white fw-semibold">{{ booking.service_type.name }}</div>
+          <div class="text-white fw-semibold">
+            {% if booking.service_types.exists %}
+              {% for st in booking.service_types.all %}
+                {{ st.name }}{% if not forloop.last %}, {% endif %}
+              {% endfor %}
+            {% else %}
+              {{ booking.service_type.name }}
+            {% endif %}
+          </div>
         </div>
         <div class="col-sm-6 mb-3">
           <div class="text-silver small text-uppercase mb-1" style="letter-spacing: 1px;">Schedule</div>

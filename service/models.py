@@ -127,6 +127,7 @@ class ServiceBooking(models.Model):
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='bookings')
     vehicle = models.ForeignKey(Vehicle, on_delete=models.CASCADE, related_name='bookings')
     service_type = models.ForeignKey(ServiceType, on_delete=models.SET_NULL, null=True)
+    service_types = models.ManyToManyField(ServiceType, blank=True, related_name='bookings_multi')
     scheduled_date = models.DateField()
     scheduled_time = models.TimeField(null=True, blank=True)
     additional_notes = models.TextField(blank=True, null=True)

@@ -56,10 +56,18 @@ class ProfileUpdateForm(forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        for field in self.fields.values():
-            field.widget.attrs.update({
-                'class': 'form-control glass-input'
-            })
+        for name, field in self.fields.items():
+            attrs = {
+                'class': 'form-control glass-input',
+            }
+            if name == 'full_name':
+                attrs.update({'placeholder': ' ', 'autocomplete': 'name'})
+            elif name == 'email':
+                attrs.update({'placeholder': ' ', 'autocomplete': 'email'})
+            elif name == 'phone':
+                attrs.update({'placeholder': ' ', 'autocomplete': 'tel'})
+                field.widget.input_type = 'tel'
+            field.widget.attrs.update(attrs)
 
 
 class AccountSettingsForm(forms.ModelForm):

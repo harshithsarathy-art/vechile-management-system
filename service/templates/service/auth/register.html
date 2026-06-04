@@ -36,21 +36,21 @@
   </div>
 
   <!-- RIGHT: Registration card — same position and size as login -->
-  <div class="right">
+  <div class="right register-right">
     <div class="login-card fade-in">
 
       <!-- Header — mirrors login header style -->
-      <div class="text-center mb-4">
+      <div class="text-center mb-3 register-header">
         <i class="fas fa-car text-accent mb-3 pulse-glow" style="font-size: 2.25rem;"></i>
         <h2 class="text-white fw-bold h3" style="font-family: 'Poppins', sans-serif; letter-spacing: -0.5px;">Create Account</h2>
         <p class="text-silver small">Join our premium vehicle ecosystem</p>
       </div>
 
-      <form method="post" action="{% url 'register' %}" id="registerForm" novalidate enctype="multipart/form-data">
+      <form method="post" action="{% url 'register' %}" id="registerForm" class="register-form" novalidate enctype="multipart/form-data">
         {% csrf_token %}
 
         {% if form.non_field_errors %}
-          <div class="alert alert-danger mb-4" style="background: rgba(255,61,87,0.12); border: 1px solid var(--danger); color: white; border-radius: 12px; font-size: 0.85rem;">
+          <div class="alert alert-danger register-alert" style="background: rgba(255,61,87,0.12); border: 1px solid var(--danger); color: white; border-radius: 12px; font-size: 0.85rem;">
             <i class="fas fa-exclamation-circle me-2"></i>{{ form.non_field_errors.0 }}
           </div>
         {% endif %}
@@ -59,7 +59,7 @@
 
 
         <!-- Username -->
-        <div class="mb-3 text-start">
+        <div class="mb-2 text-start register-field">
           <label class="form-label text-silver small" style="font-weight: 500;">Username</label>
           <div class="input-group">
             <span class="input-group-text">
@@ -73,7 +73,7 @@
         </div>
 
         <!-- Email -->
-        <div class="mb-3 text-start">
+        <div class="mb-2 text-start register-field">
           <label class="form-label text-silver small" style="font-weight: 500;">Email</label>
           <div class="input-group">
             <span class="input-group-text">
@@ -87,7 +87,7 @@
         </div>
 
         <!-- Password -->
-        <div class="mb-3 text-start">
+        <div class="mb-2 text-start register-field">
           <label class="form-label text-silver small" style="font-weight: 500;">Password</label>
           <div class="input-group">
             <span class="input-group-text">
@@ -102,7 +102,7 @@
         </div>
 
         <!-- Confirm Password -->
-        <div class="mb-3 text-start">
+        <div class="mb-2 text-start register-field">
           <label class="form-label text-silver small" style="font-weight: 500;">Confirm Password</label>
           <div class="input-group">
             <span class="input-group-text">
@@ -117,7 +117,7 @@
         </div>
 
         <!-- Role -->
-        <div class="mb-3 text-start">
+        <div class="mb-2 text-start register-field">
           <label class="form-label text-silver small" style="font-weight: 500;">Role</label>
           <div class="input-group">
             <span class="input-group-text">
@@ -131,7 +131,7 @@
         </div>
 
         <!-- Profile Image -->
-        <div class="mb-4 text-start">
+        <div class="mb-3 text-start register-field">
           <label class="form-label text-silver small" style="font-weight: 500;">Profile Image</label>
           <div class="custom-file-input-wrapper">
             {{ form.profile_image }}
@@ -147,14 +147,14 @@
         </div>
 
         <!-- Register Button -->
-        <button type="submit" class="btn btn-premium w-100 py-2 mb-3 d-flex align-items-center justify-content-center">
+        <button type="submit" class="btn btn-premium w-100 py-2 mb-2 d-flex align-items-center justify-content-center register-submit-btn">
           <span>Create Account</span>
           <i class="fas fa-arrow-right ms-2" style="font-size: 0.85rem;"></i>
           <span class="spinner-border spinner-border-sm d-none" role="status"></span>
         </button>
 
         <!-- Sign in link -->
-        <p class="text-silver small mb-0 text-center">
+        <p class="text-silver small mb-0 text-center register-signin">
           Already have an account? <a href="{% url 'login' %}" class="text-accent fw-bold text-decoration-none">Sign in</a>
         </p>
       </form>

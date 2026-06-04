@@ -1,258 +1,165 @@
 {% extends 'service/base.html' %}
+{% load static %}
+
 {% block title %}Admin Dashboard | VelisCore{% endblock %}
-{% block content %}
-<div class="d-flex justify-content-between align-items-center mb-4 fade-in">
-    <div>
-        <h2 class="fw-bold mb-1">Admin Dashboard</h2>
-        <p class="text-silver mb-0">System overview and analytics.</p>
-    </div>
-</div>
 
-<!-- KPI Cards -->
-<div class="row g-4 mb-3">
-    <div class="col-md-2 fade-in stagger-1">
-        <div class="glass-card p-4 h-100 border-start border-4 border-info">
-            <h6 class="text-silver mb-2"><i class="fas fa-users me-2"></i>Total Users</h6>
-            <h2 class="display-5 fw-bold text-white mb-0 counter-value" data-target="{{ total_users }}">0</h2>
-        </div>
-    </div>
-    <div class="col-md-2 fade-in stagger-2">
-        <div class="glass-card p-4 h-100 border-start border-4 border-accent">
-            <h6 class="text-silver mb-2"><i class="fas fa-car me-2"></i>Total Vehicles</h6>
-            <h2 class="display-5 fw-bold text-white mb-0 counter-value" data-target="{{ total_vehicles }}">0</h2>
-        </div>
-    </div>
-    <div class="col-md-2 fade-in stagger-3">
-        <div class="glass-card p-4 h-100 border-start border-4 border-warning">
-            <h6 class="text-silver mb-2"><i class="fas fa-calendar-alt me-2"></i>Total Bookings</h6>
-            <h2 class="display-5 fw-bold text-white mb-0 counter-value" data-target="{{ total_bookings }}">0</h2>
-        </div>
-    </div>
-    <div class="col-md-2 fade-in stagger-4">
-        <div class="glass-card p-4 h-100 border-start border-4 border-success">
-            <h6 class="text-silver mb-2"><i class="fas fa-dollar-sign me-2"></i>Total Revenue</h6>
-            <h2 class="display-5 fw-bold text-success mb-0">$<span class="counter-value" data-target="{{ total_revenue }}">0</span></h2>
-        </div>
-    </div>
-    <div class="col-md-2 fade-in stagger-5">
-        <div class="glass-card p-4 h-100 border-start border-4 border-warning">
-            <h6 class="text-silver mb-2"><i class="fas fa-hourglass-start me-2"></i>Pending Payments</h6>
-            <h2 class="display-5 fw-bold text-warning mb-0 counter-value" data-target="{{ pending_payments }}">0</h2>
-        </div>
-    </div>
-    <div class="col-md-2 fade-in stagger-6">
-        <div class="glass-card p-4 h-100 border-start border-4 border-info">
-            <h6 class="text-silver mb-2"><i class="fas fa-check-circle me-2"></i>Completed Services</h6>
-            <h2 class="display-5 fw-bold text-primary mb-0 counter-value" data-target="{{ completed_services }}">0</h2>
-        </div>
-    </div>
-</div>
-
-<!-- Recent Bookings Table -->
-<div class="row g-4">
-    <div class="col-12 fade-in stagger-7">
-        <div class="glass-panel">
-            <div class="d-flex justify-content-between align-items-center mb-4">
-                <h4 class="mb-0">Recent Bookings Overview</h4>
-                <a href="{% url 'admin_bookings' %}" class="btn btn-sm btn-outline-accent">Manage All</a>
-            </div>
-            <div class="table-responsive">
-                <table class="table glass-table align-middle">
-                    <thead class="bg-dark bg-opacity-50">
-                        <tr>
-                            <th class="px-4">Customer</th>
-                            <th>Vehicle</th>
-                            <th>Service Type</th>
-                            <th>Scheduled Date</th>
-                            <th>Status</th>
-                            <th>Amount</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% for booking in recent_bookings %}
-                        <tr class="border-bottom border-secondary">
-                            <td class="px-4">
-                                <div class="fw-bold text-white">{{ booking.user.full_name|default:booking.user.username }}</div>
-                                <div class="small text-muted">{{ booking.user.email }}</div>
-                            </td>
-                            <td>
-                                <div>{{ booking.vehicle.brand }} {{ booking.vehicle.model }}</div>
-                                <div class="small text-accent">{{ booking.vehicle.vehicle_number }}</div>
-                            </td>
-                            <td>{{ booking.service_type }}</td>
-                            <td>{{ booking.scheduled_date|date:"M d, Y" }}</td>
-                            <td><span class="status-badge status-{{ booking.status }}">{{ booking.get_status_display }}</span></td>
-                            <td class="fw-bold">
-                                {% if booking.payment_status == 'paid' %}
-                                    <span class="text-success">${{ booking.cost }}</span>
-                                {% else %}
-                                    <span class="text-warning">Pending</span>
-                                {% endif %}
-                            </td>
-                        </tr>
-                        {% empty %}
-                        <tr><td colspan="6" class="text-center py-4 text-silver">No bookings found.</td></tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
-            </div>
-        </div>
-    </div>
-</div>
-
-<!-- Quick Action Buttons -->
-<div class="row g-3 mb-3">
-    <div class="col-auto"><a href="{% url 'admin_users' %}" class="btn btn-outline-accent neon-btn"><i class="fas fa-user-plus me-2"></i>Add Customer</a></div>
-    <div class="col-auto"><a href="{% url 'add_vehicle' %}" class="btn btn-outline-accent neon-btn"><i class="fas fa-plus me-2"></i>Add Vehicle</a></div>
-    <div class="col-auto"><a href="{% url 'admin_bookings' %}" class="btn btn-outline-accent neon-btn"><i class="fas fa-calendar-plus me-2"></i>Create Booking</a></div>
-    <div class="col-auto"><a href="{% url 'admin_invoices' %}" class="btn btn-outline-accent neon-btn"><i class="fas fa-file-invoice-dollar me-2"></i>Generate Invoice</a></div>
-</div>
-
-<!-- Activity & Notifications -->
-<div class="row g-4 mb-3">
-    <div class="col-md-6 fade-in stagger-11">
-        <div class="glass-card p-3 h-100">
-            <h5 class="mb-3 neon-text">Recent Activity</h5>
-            <ul class="list-group list-group-flush">
-                {% for item in activity_items %}
-                <li class="list-group-item bg-transparent text-white border-0 py-2">
-                    <div class="fw-bold">{{ item.type|title }}</div>
-                    <div class="small text-silver">{{ item.date|date:"M d, Y H:i" }} - {{ item.detail }}</div>
-                </li>
-                {% empty %}
-                <li class="list-group-item bg-transparent text-white border-0 py-2">No recent activity.</li>
-                {% endfor %}
-            </ul>
-        </div>
-    </div>
-    <div class="col-md-6 fade-in stagger-12">
-        <div class="glass-card p-3 h-100">
-            <h5 class="mb-3 neon-text">Notifications</h5>
-            <ul class="list-group list-group-flush">
-                {% for notification in recent_notifications %}
-                <li class="list-group-item bg-transparent text-white border-0 py-2">
-                    <div class="fw-bold">{{ notification.title }}</div>
-                    <div class="small text-silver">{{ notification.created_at|date:"M d, Y H:i" }}</div>
-                    <div class="small">{{ notification.message|truncatewords:12 }}</div>
-                </li>
-                {% empty %}
-                <li class="list-group-item bg-transparent text-white border-0 py-2">No notifications.</li>
-                {% endfor %}
-            </ul>
-        </div>
-    </div>
-</div>
-
-<!-- Recent Users & Vehicles -->
-<div class="row g-4 mb-3">
-    <div class="col-md-6 fade-in stagger-13">
-        <div class="glass-card p-3 h-100">
-            <h5 class="mb-3 neon-text">Recent Users</h5>
-            <ul class="list-group list-group-flush">
-                {% for user in recent_users %}
-                <li class="list-group-item bg-transparent text-white border-0 py-2">
-                    <div class="fw-bold">{{ user.full_name|default:user.username }}</div>
-                    <div class="small text-silver">{{ user.email }}</div>
-                </li>
-                {% empty %}
-                <li class="list-group-item bg-transparent text-white border-0 py-2">No users found.</li>
-                {% endfor %}
-            </ul>
-        </div>
-    </div>
-    <div class="col-md-6 fade-in stagger-14">
-        <div class="glass-card p-3 h-100">
-            <h5 class="mb-3 neon-text">Recent Vehicles</h5>
-            <ul class="list-group list-group-flush">
-                {% for vehicle in recent_vehicles %}
-                <li class="list-group-item bg-transparent text-white border-0 py-2">
-                    <div class="fw-bold">{{ vehicle.brand }} {{ vehicle.model }}</div>
-                    <div class="small text-accent">{{ vehicle.vehicle_number }}</div>
-                </li>
-                {% empty %}
-                <li class="list-group-item bg-transparent text-white border-0 py-2">No vehicles found.</li>
-                {% endfor %}
-            </ul>
-        </div>
-    </div>
-</div>
-
-<!-- Payments & Invoices -->
-<div class="row g-4 mb-3">
-    <div class="col-md-6 fade-in stagger-15">
-        <div class="glass-card p-3 h-100">
-            <h5 class="mb-3 neon-text">Recent Payments</h5>
-            <ul class="list-group list-group-flush">
-                {% for payment in recent_payments %}
-                <li class="list-group-item bg-transparent text-white border-0 py-2">
-                    <div class="fw-bold">${{ payment.amount }}</div>
-                    <div class="small text-silver">{{ payment.paid_at|date:"M d, Y H:i" }} – {{ payment.booking.user.username }}</div>
-                </li>
-                {% empty %}
-                <li class="list-group-item bg-transparent text-white border-0 py-2">No payments found.</li>
-                {% endfor %}
-            </ul>
-        </div>
-    </div>
-    <div class="col-md-6 fade-in stagger-16">
-        <div class="glass-card p-3 h-100">
-            <h5 class="mb-3 neon-text">Recent Invoices</h5>
-            <ul class="list-group list-group-flush">
-                {% for invoice in recent_invoices %}
-                <li class="list-group-item bg-transparent text-white border-0 py-2">
-                    <div class="fw-bold">Invoice #{{ invoice.invoice_number }}</div>
-                    <div class="small text-silver">{{ invoice.generated_at|date:"M d, Y H:i" }} – {{ invoice.booking.user.username }}</div>
-                </li>
-                {% empty %}
-                <li class="list-group-item bg-transparent text-white border-0 py-2">No invoices found.</li>
-                {% endfor %}
-            </ul>
-        </div>
-    </div>
-</div>
-
-<!-- Charts Section -->
-<div class="row g-4">
-    <div class="col-lg-6 fade-in stagger-8">
-        <div class="glass-card p-3">
-            <h5 class="mb-3 neon-text">Revenue Over Time</h5>
-            <canvas id="revenueChart"></canvas>
-        </div>
-    </div>
-    <div class="col-lg-6 fade-in stagger-9">
-        <div class="glass-card p-3">
-            <h5 class="mb-3 neon-text">Booking Trends</h5>
-            <canvas id="bookingTrendChart"></canvas>
-        </div>
-    </div>
-    <div class="col-lg-12 fade-in stagger-10">
-        <div class="glass-card p-3">
-            <h5 class="mb-3 neon-text">Service Distribution</h5>
-            <canvas id="serviceDistChart"></canvas>
-        </div>
-    </div>
-</div>
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'service/css/dashboard.css' %}">
 {% endblock %}
-{% block extra_js %}
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-<script>
-const revenueCtx = document.getElementById('revenueChart').getContext('2d');
-const bookingTrendCtx = document.getElementById('bookingTrendChart').getContext('2d');
-const serviceDistCtx = document.getElementById('serviceDistChart').getContext('2d');
-new Chart(revenueCtx, {
-    type: 'line',
-    data: { labels: {{ chart_labels|safe }}, datasets: [{ label: 'Revenue ($)', data: {{ chart_values|safe }}, borderColor: '#0ea5ff', backgroundColor: 'rgba(14,165,255,0.2)', tension: 0.4, fill: true, pointRadius: 5, pointHoverRadius: 7 }] },
-    options: { responsive: true, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { color: '#fff' } }, x: { ticks: { color: '#fff' } } } }
-});
-new Chart(bookingTrendCtx, {
-    type: 'bar',
-    data: { labels: {{ trend_labels|safe }}, datasets: [{ label: 'Bookings', data: {{ trend_values|safe }}, backgroundColor: '#7c3aed', borderColor: '#7c3aed', borderWidth: 1 }] },
-    options: { responsive: true, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { color: '#fff' } }, x: { ticks: { color: '#fff' } } } }
-});
-new Chart(serviceDistCtx, {
-    type: 'pie',
-    data: { labels: {{ dist_labels|safe }}, datasets: [{ data: {{ dist_values|safe }}, backgroundColor: ['#0ea5ff', '#22d3ee', '#7c3aed', '#00ffb3', '#ff6b6b'], hoverOffset: 4 }] },
-    options: { responsive: true, plugins: { legend: { position: 'bottom', labels: { color: '#fff' } } } }
-});
-</script>
+
+{% block content %}
+<div class="dashboard-container admin-dashboard-shell fade-in">
+    <section class="dashboard-glass-panel dashboard-compact-header">
+        <div class="dashboard-compact-header-copy">
+            <h2 class="dashboard-compact-title">Welcome Back, Admin</h2>
+            <p class="dashboard-compact-subtitle mb-0">Executive overview of customers, vehicles, bookings and payments.</p>
+        </div>
+    </section>
+
+    <section class="dashboard-kpi-grid">
+        <article class="dashboard-kpi-card">
+            <div class="dashboard-kpi-icon blue"><i class="fas fa-users"></i></div>
+            <div class="dashboard-kpi-copy">
+                <span class="dashboard-kpi-label">Customers</span>
+                <span class="dashboard-kpi-value counter-value" data-target="{{ total_users }}">{{ total_users|default_if_none:0 }}</span>
+            </div>
+        </article>
+        <article class="dashboard-kpi-card">
+            <div class="dashboard-kpi-icon cyan"><i class="fas fa-car-side"></i></div>
+            <div class="dashboard-kpi-copy">
+                <span class="dashboard-kpi-label">Vehicles</span>
+                <span class="dashboard-kpi-value counter-value" data-target="{{ total_vehicles }}">{{ total_vehicles|default_if_none:0 }}</span>
+            </div>
+        </article>
+        <article class="dashboard-kpi-card">
+            <div class="dashboard-kpi-icon amber"><i class="fas fa-calendar-check"></i></div>
+            <div class="dashboard-kpi-copy">
+                <span class="dashboard-kpi-label">Bookings</span>
+                <span class="dashboard-kpi-value counter-value" data-target="{{ total_bookings }}">{{ total_bookings|default_if_none:0 }}</span>
+            </div>
+        </article>
+        <article class="dashboard-kpi-card">
+            <div class="dashboard-kpi-icon green"><i class="fas fa-indian-rupee-sign"></i></div>
+            <div class="dashboard-kpi-copy">
+                <span class="dashboard-kpi-label">Revenue</span>
+                <span class="dashboard-kpi-value counter-value" data-target="{{ total_revenue }}" data-prefix="&#8377;">&#8377;{{ total_revenue|default_if_none:0 }}</span>
+            </div>
+        </article>
+    </section>
+
+    <section class="row g-4 dashboard-activity-grid">
+        <div class="col-xl-6">
+            <div class="dashboard-glass-panel dashboard-activity-panel h-100">
+                <div class="dashboard-panel-heading">
+                    <div>
+                        <h4 class="mb-1">Recent Bookings</h4>
+                        <p class="analytics-subtitle mb-0">Latest 5 bookings across the fleet.</p>
+                    </div>
+                </div>
+
+                <div class="dashboard-activity-list">
+                    {% for booking in recent_bookings %}
+                    <article class="dashboard-activity-card dashboard-booking-card status-{{ booking.status }}">
+                        <div class="dashboard-activity-main">
+                            <div class="dashboard-activity-top">
+                                <div>
+                                    <div class="dashboard-activity-title">{{ booking.user.full_name|default:booking.user.username }}</div>
+                                    <div class="dashboard-activity-subtitle">{{ booking.vehicle.brand }} {{ booking.vehicle.model }} | {{ booking.vehicle.vehicle_number }}</div>
+                                </div>
+                                <span class="status-badge dashboard-activity-status status-{{ booking.status }}">
+                                    {% if booking.status == 'pending' %}
+                                        Pending
+                                    {% elif booking.status == 'approved' or booking.status == 'confirmed' %}
+                                        Confirmed
+                                    {% elif booking.status == 'in_progress' %}
+                                        In Service
+                                    {% elif booking.status == 'completed' %}
+                                        Completed
+                                    {% else %}
+                                        Cancelled
+                                    {% endif %}
+                                </span>
+                            </div>
+
+                            <div class="dashboard-activity-meta-grid">
+                                <div class="dashboard-activity-meta">
+                                    <span class="dashboard-activity-label">Service</span>
+                                    <strong class="dashboard-activity-value">{{ booking.service_type|default:"N/A" }}</strong>
+                                </div>
+                                <div class="dashboard-activity-meta">
+                                    <span class="dashboard-activity-label">Date</span>
+                                    <strong class="dashboard-activity-value">{{ booking.scheduled_date|date:"M d, Y" }}</strong>
+                                </div>
+                                <div class="dashboard-activity-meta">
+                                    <span class="dashboard-activity-label">Amount</span>
+                                    <strong class="dashboard-activity-value">&#8377;{{ booking.cost }}</strong>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="dashboard-activity-actions">
+                            <a href="{% url 'admin_booking_detail' booking.id %}" class="btn btn-sm btn-outline-info dashboard-activity-btn">View</a>
+                            <a href="{% url 'admin_bookings' %}?q={{ booking.id }}" class="btn btn-sm btn-outline-accent dashboard-activity-btn">Manage</a>
+                        </div>
+                    </article>
+                    {% empty %}
+                    <div class="dashboard-record-empty">
+                        <i class="fas fa-calendar-xmark"></i>
+                        <p class="mb-0 text-silver">No recent bookings found.</p>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-6">
+            <div class="dashboard-glass-panel dashboard-activity-panel h-100">
+                <div class="dashboard-panel-heading">
+                    <div>
+                        <h4 class="mb-1">Recent Payments</h4>
+                        <p class="analytics-subtitle mb-0">Latest 5 payment records.</p>
+                    </div>
+                </div>
+
+                <div class="dashboard-activity-list">
+                    {% for payment in recent_payments %}
+                    <article class="dashboard-activity-card dashboard-payment-card status-{{ payment.payment_status|default:'pending' }}">
+                        <div class="dashboard-activity-main">
+                            <div class="dashboard-activity-top">
+                                <div>
+                                    <div class="dashboard-activity-title">&#8377;{{ payment.amount }}</div>
+                                    <div class="dashboard-activity-subtitle">{{ payment.booking.user.full_name|default:payment.booking.user.username }}</div>
+                                </div>
+                                {% if payment.payment_status == 'success' or payment.payment_status == 'paid' or payment.payment_status == 'completed' %}
+                                    <span class="status-badge status-completed">Paid</span>
+                                {% elif payment.payment_status == 'failed' or payment.payment_status == 'error' %}
+                                    <span class="status-badge status-cancelled">Failed</span>
+                                {% else %}
+                                    <span class="status-badge status-pending">Pending</span>
+                                {% endif %}
+                            </div>
+
+                            <div class="dashboard-activity-meta-grid dashboard-payment-meta-grid">
+                                <div class="dashboard-activity-meta">
+                                    <span class="dashboard-activity-label">Method</span>
+                                    <strong class="dashboard-activity-value">{{ payment.payment_method|default:"-"|cut:"_"|title }}</strong>
+                                </div>
+                                <div class="dashboard-activity-meta">
+                                    <span class="dashboard-activity-label">Date</span>
+                                    <strong class="dashboard-activity-value">{{ payment.paid_at|date:"M d, Y" }}</strong>
+                                </div>
+                            </div>
+                        </div>
+                    </article>
+                    {% empty %}
+                    <div class="dashboard-record-empty">
+                        <i class="fas fa-credit-card"></i>
+                        <p class="mb-0 text-silver">No recent payments found.</p>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
 {% endblock %}

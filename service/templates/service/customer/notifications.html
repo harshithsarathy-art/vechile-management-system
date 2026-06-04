@@ -1,6 +1,11 @@
 {% extends 'service/base.html' %}
+{% load static %}
 
 {% block title %}Notifications | VelisCore{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'service/css/dashboard.css' %}?v=2.0">
+{% endblock %}
 
 {% block content %}
 <div class="fade-in">
@@ -11,40 +16,30 @@
         </div>
     </div>
 
-    <div class="glass-panel p-0 overflow-hidden">
+    <div class="dashboard-glass-panel p-0 overflow-hidden">
         {% if notifications %}
-            <div class="list-group list-group-flush bg-transparent">
+            <div class="notifications-list">
                 {% for notification in notifications %}
-                <div class="list-group-item bg-transparent border-secondary border-bottom p-4">
-                    <div class="d-flex align-items-start">
-                        <div class="me-3">
-                            {% if notification.notification_type == 'success' %}
-                                <div class="rounded-circle bg-success bg-opacity-25 p-2 d-flex justify-content-center align-items-center" style="width: 40px; height: 40px;">
-                                    <i class="fas fa-check text-success"></i>
-                                </div>
-                            {% elif notification.notification_type == 'warning' %}
-                                <div class="rounded-circle bg-warning bg-opacity-25 p-2 d-flex justify-content-center align-items-center" style="width: 40px; height: 40px;">
-                                    <i class="fas fa-exclamation-triangle text-warning"></i>
-                                </div>
-                            {% elif notification.notification_type == 'error' %}
-                                <div class="rounded-circle bg-danger bg-opacity-25 p-2 d-flex justify-content-center align-items-center" style="width: 40px; height: 40px;">
-                                    <i class="fas fa-times text-danger"></i>
-                                </div>
-                            {% else %}
-                                <div class="rounded-circle bg-info bg-opacity-25 p-2 d-flex justify-content-center align-items-center" style="width: 40px; height: 40px;">
-                                    <i class="fas fa-info text-info"></i>
-                                </div>
-                            {% endif %}
+                <div class="notification-item {% if not notification.is_read %}unread{% endif %} {% if notification.notification_type == 'success' %}success{% elif notification.notification_type == 'warning' %}warning{% elif notification.notification_type == 'error' %}error{% else %}info{% endif %}">
+                    <div class="notification-icon {% if notification.notification_type == 'success' %}success{% elif notification.notification_type == 'warning' %}warning{% elif notification.notification_type == 'error' %}error{% else %}info{% endif %}">
+                        {% if notification.notification_type == 'success' %}
+                            <i class="fas fa-check-circle"></i>
+                        {% elif notification.notification_type == 'warning' %}
+                            <i class="fas fa-exclamation-triangle"></i>
+                        {% elif notification.notification_type == 'error' %}
+                            <i class="fas fa-times-circle"></i>
+                        {% else %}
+                            <i class="fas fa-info-circle"></i>
+                        {% endif %}
+                    </div>
+                    <div class="notification-body">
+                        <div class="notification-head">
+                            <h6 class="notification-title {% if not notification.is_read %}is-unread{% endif %}">
+                                {{ notification.title }}
+                            </h6>
+                            <span class="notification-time">{{ notification.created_at|timesince }} ago</span>
                         </div>
-                        <div class="flex-grow-1">
-                            <div class="d-flex justify-content-between align-items-center mb-1">
-                                <h6 class="mb-0 text-white {% if not notification.is_read %}fw-bold text-accent{% endif %}">
-                                    {{ notification.title }}
-                                </h6>
-                                <small class="text-silver">{{ notification.created_at|timesince }} ago</small>
-                            </div>
-                            <p class="text-silver mb-0 small">{{ notification.message }}</p>
-                        </div>
+                        <p class="notification-description">{{ notification.message }}</p>
                     </div>
                 </div>
                 {% endfor %}

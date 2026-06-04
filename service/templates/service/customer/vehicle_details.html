@@ -1,223 +1,253 @@
-{% extends 'service/base.html' %}
+﻿{% extends 'service/base.html' %}
 {% load static %}
 
 {% block title %}{{ vehicle.brand }} {{ vehicle.model }} Details | VelisCore{% endblock %}
 
 {% block extra_css %}
-<link rel="stylesheet" href="{% static 'service/css/vehicles.css' %}?v=2.0">
+<link rel="stylesheet" href="{% static 'service/css/vehicles.css' %}?v=2.1">
 {% endblock %}
 
 {% block content %}
-<div class="fade-in">
-  <!-- Back navigation & Title -->
-  <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3 mb-4">
-    <div class="d-flex align-items-center gap-3">
-      <a href="{% url 'vehicle_list' %}" class="btn-back-nav d-flex align-items-center gap-2 py-2 px-3 text-silver rounded-3" style="background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.08); font-size: 0.85rem; font-weight: 600; text-decoration: none;">
-        <i class="fas fa-arrow-left"></i>
-        <span>Back</span>
-      </a>
-      <div>
-        <h2 class="fw-bold mb-1 text-white">{{ vehicle.brand }} {{ vehicle.model }}</h2>
-        <span class="vehicle-plate-large" style="font-family: 'Inter', monospace; font-weight: 700; font-size: 0.95rem; color: var(--accent); letter-spacing: 1px;">{{ vehicle.vehicle_number }}</span>
+<div class="vehicles-page vehicle-details-page fade-in">
+  <section class="vehicle-detail-hero">
+    <div class="vehicle-detail-hero-top">
+      <div class="vehicle-detail-hero-left">
+        <a href="{% url 'vehicle_list' %}" class="btn-back-nav">
+          <i class="fas fa-arrow-left"></i>
+          <span>Back</span>
+        </a>
+
+        <div class="vehicle-detail-copy">
+          <div class="vehicle-detail-eyebrow">Vehicle Details</div>
+          <h1 class="vehicle-detail-title">{{ vehicle.brand }} {{ vehicle.model }}</h1>
+          <div class="vehicle-detail-meta">
+            <span class="vehicle-detail-plate">{{ vehicle.vehicle_number }}</span>
+            <span class="vehicle-detail-separator"></span>
+            <span class="vehicle-type-pill">
+              <i class="fas {% if vehicle.vehicle_type == 'Bike' %}fa-motorcycle{% elif vehicle.vehicle_type == 'Truck' %}fa-truck{% else %}fa-car{% endif %}"></i>
+              {{ vehicle.vehicle_type }}
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <div class="vehicle-detail-actions">
+        <a href="{% url 'book_service' %}?vehicle={{ vehicle.id }}" class="detail-action-btn detail-action-primary">
+          <i class="fas fa-wrench"></i>
+          <span>Book Service</span>
+        </a>
+        <a href="{% url 'edit_vehicle' vehicle.id %}" class="detail-action-btn detail-action-secondary">
+          <i class="fas fa-edit"></i>
+          <span>Edit Vehicle</span>
+        </a>
+        <button type="button" class="detail-action-btn detail-action-danger" onclick="openDeleteModal('{{ vehicle.id }}', '{{ vehicle.brand }} {{ vehicle.model }}')">
+          <i class="fas fa-trash-alt"></i>
+          <span>Delete</span>
+        </button>
       </div>
     </div>
-    <div class="d-flex align-items-center gap-2 flex-wrap">
-      <!-- Service Status Badge -->
-      <span class="v-status-badge status-{{ vehicle.service_due_status }} py-2 px-3 rounded-3" style="font-size: 0.85rem; font-weight: 600; text-transform: capitalize; border: 1px solid; display: inline-flex; align-items: center; gap: 6px;">
-        {% if vehicle.service_due_status == 'active' %}
-          <i class="fas fa-check-circle text-success"></i> Active
-        {% elif vehicle.service_due_status == 'due' %}
-          <i class="fas fa-exclamation-triangle text-warning"></i> Service Due
-        {% elif vehicle.service_due_status == 'insurance_expired' %}
-          <i class="fas fa-times-circle text-danger"></i> Insurance Expired
-        {% elif vehicle.service_due_status == 'new' %}
-          <i class="fas fa-sparkles text-info"></i> New Vehicle
-        {% endif %}
-      </span>
-      
-      <!-- Quick Action Buttons -->
-      <a href="{% url 'book_service' %}?vehicle={{ vehicle.id }}" class="btn btn-premium d-flex align-items-center gap-2 py-2 px-3 rounded-3" style="font-size: 0.85rem;">
-        <i class="fas fa-wrench"></i> <span>Book Service</span>
-      </a>
-      <a href="{% url 'edit_vehicle' vehicle.id %}" class="btn btn-outline-premium d-flex align-items-center gap-2 py-2 px-3 rounded-3" style="font-size: 0.85rem;">
-        <i class="fas fa-edit"></i> <span>Edit</span>
-      </a>
-      <button type="button" class="v-action-btn danger py-2 px-3 rounded-3" style="font-size: 0.85rem; min-height: 40px; display: inline-flex; align-items: center; justify-content: center; gap: 6px;" onclick="openDeleteModal('{{ vehicle.id }}', '{{ vehicle.brand }} {{ vehicle.model }}')">
-        <i class="fas fa-trash-alt"></i> <span>Delete</span>
-      </button>
-    </div>
-  </div>
 
-  <div class="row g-4">
-    <!-- Left Column: Image and Stats Cards -->
-    <div class="col-lg-4">
-      <!-- Vehicle Image Display Card -->
-      <div class="glass-panel p-0 overflow-hidden mb-4 detail-image-card" style="border-radius: 18px; border: 1px solid rgba(255,255,255,0.06); background: #060a1a;">
+    <div class="vehicle-summary-strip">
+      <div class="summary-chip">
+        <div class="summary-chip-icon"><i class="fas fa-list-check"></i></div>
+        <div>
+          <div class="summary-chip-label">Total Bookings</div>
+          <div class="summary-chip-value">{{ vehicle.total_bookings }}</div>
+        </div>
+      </div>
+      <div class="summary-chip">
+        <div class="summary-chip-icon accent-cyan"><i class="fas fa-indian-rupee-sign"></i></div>
+        <div>
+          <div class="summary-chip-label">Total Amount Spent</div>
+          <div class="summary-chip-value js-total-spent">&#8377;0</div>
+        </div>
+      </div>
+      <div class="summary-chip">
+        <div class="summary-chip-icon accent-green"><i class="fas fa-tachometer-alt"></i></div>
+        <div>
+          <div class="summary-chip-label">Current Mileage</div>
+          <div class="summary-chip-value">{{ vehicle.mileage }} km</div>
+        </div>
+      </div>
+      <div class="summary-chip">
+        <div class="summary-chip-icon accent-blue"><i class="fas fa-shield-alt"></i></div>
+        <div>
+          <div class="summary-chip-label">Insurance Status</div>
+          <div class="summary-chip-value">
+            {% if vehicle.insurance_status == 'valid' %}
+              <span class="insurance-pill insurance-valid">Active</span>
+            {% elif vehicle.insurance_status == 'expiring' %}
+              <span class="insurance-pill insurance-expiring">Expiring Soon</span>
+            {% elif vehicle.insurance_status == 'expired' %}
+              <span class="insurance-pill insurance-expired">Expired</span>
+            {% else %}
+              <span class="insurance-pill insurance-unknown">Not Set</span>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="vehicle-detail-layout">
+    <div class="vehicle-detail-column vehicle-detail-column-left">
+      <article class="detail-panel detail-image-card">
         {% if vehicle.image %}
-          <img src="{{ vehicle.image.url }}" alt="{{ vehicle.brand }} {{ vehicle.model }}" class="w-100 object-fit-cover" style="height: 240px; display: block; transition: transform 0.5s ease;">
+          <div class="detail-image-frame">
+            <img src="{{ vehicle.image.url }}" alt="{{ vehicle.brand }} {{ vehicle.model }}">
+          </div>
         {% else %}
-          <div class="detail-image-placeholder d-flex flex-column align-items-center justify-content-center" style="height: 240px; background: radial-gradient(circle at center, rgba(0, 102, 255, 0.12), #060813 80%); color: rgba(0, 242, 254, 0.35);">
-            <i class="fas {% if vehicle.vehicle_type == 'Bike' %}fa-motorcycle{% elif vehicle.vehicle_type == 'Truck' %}fa-truck{% else %}fa-car{% endif %}" style="font-size: 4rem; margin-bottom: 12px;"></i>
-            <span style="font-size: 0.85rem; font-weight: 600; text-transform: uppercase; letter-spacing: 1px;">No Image Uploaded</span>
+          <div class="detail-image-frame detail-image-placeholder">
+            <i class="fas {% if vehicle.vehicle_type == 'Bike' %}fa-motorcycle{% elif vehicle.vehicle_type == 'Truck' %}fa-truck{% else %}fa-car-side{% endif %}"></i>
+            <span>No Image Uploaded</span>
           </div>
         {% endif %}
-      </div>
+      </article>
 
-      <!-- Quick KPI Stats Grid -->
-      <div class="row g-3 mb-4">
-        <!-- Total Bookings -->
-        <div class="col-6">
-          <div class="detail-kpi-card" style="background: linear-gradient(145deg, rgba(15, 22, 42, 0.65), rgba(6, 8, 20, 0.8)); border: 1px solid rgba(255,255,255,0.06); border-radius: 16px; padding: 1.25rem; display: flex; flex-direction: column; gap: 4px;">
-            <div class="kpi-icon" style="font-size: 1.25rem;"><i class="fas fa-calendar-check" style="color: #06b6d4;"></i></div>
-            <div class="kpi-value text-white fw-bold" style="font-size: 1.5rem; line-height: 1.2;">{{ vehicle.total_bookings }}</div>
-            <div class="kpi-label text-silver" style="font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.5px; opacity: 0.7;">Total Bookings</div>
-          </div>
+      <article class="detail-panel detail-stats-card">
+        <div class="detail-panel-title">
+          <i class="fas fa-chart-line"></i>
+          <h2>Vehicle Snapshot</h2>
         </div>
-        <!-- Mileage Status -->
-        <div class="col-6">
-          <div class="detail-kpi-card" style="background: linear-gradient(145deg, rgba(15, 22, 42, 0.65), rgba(6, 8, 20, 0.8)); border: 1px solid rgba(255,255,255,0.06); border-radius: 16px; padding: 1.25rem; display: flex; flex-direction: column; gap: 4px;">
-            <div class="kpi-icon" style="font-size: 1.25rem;"><i class="fas fa-tachometer-alt" style="color: #10b981;"></i></div>
-            <div class="kpi-value text-white fw-bold" style="font-size: 1.5rem; line-height: 1.2;">{{ vehicle.mileage }} <span style="font-size: 0.85rem; font-weight: 500;">km</span></div>
-            <div class="kpi-label text-silver" style="font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.5px; opacity: 0.7;">Current Mileage</div>
+
+        <div class="detail-kpi-grid">
+          <div class="detail-kpi-card">
+            <div class="detail-kpi-icon blue"><i class="fas fa-calendar-check"></i></div>
+            <div class="detail-kpi-value">{{ vehicle.total_bookings }}</div>
+            <div class="detail-kpi-label">Total Bookings</div>
           </div>
-        </div>
-        <!-- Last Service -->
-        <div class="col-6">
-          <div class="detail-kpi-card" style="background: linear-gradient(145deg, rgba(15, 22, 42, 0.65), rgba(6, 8, 20, 0.8)); border: 1px solid rgba(255,255,255,0.06); border-radius: 16px; padding: 1.25rem; display: flex; flex-direction: column; gap: 4px;">
-            <div class="kpi-icon" style="font-size: 1.25rem;"><i class="fas fa-tools" style="color: #f59e0b;"></i></div>
-            <div class="kpi-value text-white fw-bold" style="font-size: 1.05rem; line-height: 1.2; padding-top: 5px;">{{ vehicle.last_service_date|date:"d M Y"|default:"None" }}</div>
-            <div class="kpi-label text-silver" style="font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.5px; opacity: 0.7; padding-top: 4px;">Last Service</div>
+          <div class="detail-kpi-card">
+            <div class="detail-kpi-icon green"><i class="fas fa-tachometer-alt"></i></div>
+            <div class="detail-kpi-value">{{ vehicle.mileage }} <span>km</span></div>
+            <div class="detail-kpi-label">Current Mileage</div>
           </div>
-        </div>
-        <!-- Upcoming Service -->
-        <div class="col-6">
-          <div class="detail-kpi-card" style="background: linear-gradient(145deg, rgba(15, 22, 42, 0.65), rgba(6, 8, 20, 0.8)); border: 1px solid rgba(255,255,255,0.06); border-radius: 16px; padding: 1.25rem; display: flex; flex-direction: column; gap: 4px;">
-            <div class="kpi-icon" style="font-size: 1.25rem;"><i class="fas fa-clock" style="color: #0066ff;"></i></div>
-            <div class="kpi-value text-white fw-bold" style="font-size: 1.05rem; line-height: 1.2; padding-top: 5px;">
+          <div class="detail-kpi-card">
+            <div class="detail-kpi-icon amber"><i class="fas fa-tools"></i></div>
+            <div class="detail-kpi-value">
+              {% if vehicle.last_service_date %}
+                {{ vehicle.last_service_date|date:"d M Y" }}
+              {% else %}
+                None
+              {% endif %}
+            </div>
+            <div class="detail-kpi-label">Last Service</div>
+          </div>
+          <div class="detail-kpi-card">
+            <div class="detail-kpi-icon cyan"><i class="fas fa-clock"></i></div>
+            <div class="detail-kpi-value">
               {% if vehicle.upcoming_service %}
                 {{ vehicle.upcoming_service.scheduled_date|date:"d M Y" }}
               {% else %}
                 None Scheduled
               {% endif %}
             </div>
-            <div class="kpi-label text-silver" style="font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.5px; opacity: 0.7; padding-top: 4px;">Upcoming Service</div>
+            <div class="detail-kpi-label">Upcoming Service</div>
           </div>
         </div>
-      </div>
+      </article>
 
-      <!-- Mileage Progress Gauge/Card -->
-      <div class="glass-panel p-3 mb-4">
-        <h6 class="text-white fw-bold mb-3 d-flex align-items-center gap-2">
-          <i class="fas fa-road text-silver"></i> Mileage Tracker
-        </h6>
+      <article class="detail-panel detail-mileage-card">
+        <div class="detail-panel-title">
+          <i class="fas fa-road"></i>
+          <h2>Mileage Tracker</h2>
+        </div>
         {% widthratio vehicle.mileage|default:0 10000 100 as mileage_pct %}
-        <div class="d-flex justify-content-between text-silver small mb-1">
+        <div class="detail-mileage-meta">
           <span>Current: {{ vehicle.mileage }} km</span>
           <span>Recommended Interval: 10,000 km</span>
         </div>
-        <div class="progress mileage-progress mb-2" style="height: 10px; background: rgba(255,255,255,0.05); border-radius: 5px; overflow: hidden;">
-          <div class="progress-bar mileage-bar" role="progressbar" style="width: {% if mileage_pct|add:0 > 100 %}100{% else %}{{ mileage_pct }}{% endif %}%; background: linear-gradient(90deg, #0066ff, #06b6d4);" aria-valuenow="{{ mileage_pct }}" aria-valuemin="0" aria-valuemax="100"></div>
+        <div class="detail-mileage-bar">
+          <div class="detail-mileage-fill" style="width: {% if mileage_pct|add:0 > 100 %}100{% else %}{{ mileage_pct }}{% endif %}%"></div>
         </div>
-        <div class="text-silver small" style="opacity: 0.85;">
+        <div class="detail-mileage-note">
           {% if mileage_pct|add:0 >= 100 %}
-            <span class="text-warning"><i class="fas fa-exclamation-circle me-1"></i> Mileage threshold exceeded. A regular service is recommended.</span>
+            <i class="fas fa-exclamation-circle"></i> Mileage threshold exceeded. A regular service is recommended.
           {% else %}
-            <span><i class="fas fa-info-circle text-accent-cyan me-1"></i> Progress to next recommended interval: {{ mileage_pct }}%</span>
+            <i class="fas fa-info-circle"></i> Progress to next recommended interval: {{ mileage_pct }}%
           {% endif %}
         </div>
-      </div>
+      </article>
     </div>
 
-    <!-- Right Column: Vehicle Specs & Service History -->
-    <div class="col-lg-8">
-      <!-- Specifications Details Panel -->
-      <div class="glass-panel mb-4">
-        <h5 class="text-white fw-bold mb-4 d-flex align-items-center gap-2">
-          <i class="fas fa-info-circle text-accent"></i> Vehicle Specifications
-        </h5>
-        
-        <div class="row g-4">
-          <div class="col-md-6 col-lg-4">
-            <div class="spec-detail-item d-flex flex-column gap-1">
-              <span class="label text-silver small" style="opacity: 0.65; text-transform: uppercase; letter-spacing: 0.5px; font-size: 0.72rem; font-weight: 500;">Brand / Make</span>
-              <span class="value text-white fw-semibold" style="font-size: 0.95rem;">{{ vehicle.brand }}</span>
-            </div>
+    <div class="vehicle-detail-column vehicle-detail-column-right">
+      <article class="detail-panel">
+        <div class="detail-panel-title">
+          <i class="fas fa-info-circle"></i>
+          <h2>Vehicle Specifications</h2>
+        </div>
+
+        <div class="spec-grid">
+          <div class="spec-tile">
+            <span class="spec-label">Brand</span>
+            <span class="spec-value">{{ vehicle.brand }}</span>
           </div>
-          <div class="col-md-6 col-lg-4">
-            <div class="spec-detail-item d-flex flex-column gap-1">
-              <span class="label text-silver small" style="opacity: 0.65; text-transform: uppercase; letter-spacing: 0.5px; font-size: 0.72rem; font-weight: 500;">Model Name</span>
-              <span class="value text-white fw-semibold" style="font-size: 0.95rem;">{{ vehicle.model }}</span>
-            </div>
+          <div class="spec-tile">
+            <span class="spec-label">Model</span>
+            <span class="spec-value">{{ vehicle.model }}</span>
           </div>
-          <div class="col-md-6 col-lg-4">
-            <div class="spec-detail-item d-flex flex-column gap-1">
-              <span class="label text-silver small" style="opacity: 0.65; text-transform: uppercase; letter-spacing: 0.5px; font-size: 0.72rem; font-weight: 500;">Vehicle Type</span>
-              <span class="value text-white fw-semibold" style="font-size: 0.95rem;">
-                <i class="fas {% if vehicle.vehicle_type == 'Bike' %}fa-motorcycle{% elif vehicle.vehicle_type == 'Truck' %}fa-truck{% else %}fa-car{% endif %} me-1" style="color: #06b6d4;"></i>
-                {{ vehicle.vehicle_type }}
-              </span>
-            </div>
+          <div class="spec-tile">
+            <span class="spec-label">Vehicle Type</span>
+            <span class="spec-value">
+              <i class="fas {% if vehicle.vehicle_type == 'Bike' %}fa-motorcycle{% elif vehicle.vehicle_type == 'Truck' %}fa-truck{% else %}fa-car{% endif %}"></i>
+              {{ vehicle.vehicle_type }}
+            </span>
           </div>
-          <div class="col-md-6 col-lg-4">
-            <div class="spec-detail-item d-flex flex-column gap-1">
-              <span class="label text-silver small" style="opacity: 0.65; text-transform: uppercase; letter-spacing: 0.5px; font-size: 0.72rem; font-weight: 500;">Fuel Type</span>
-              <span class="value text-white fw-semibold" style="font-size: 0.95rem;">{{ vehicle.fuel_type }}</span>
-            </div>
+          <div class="spec-tile">
+            <span class="spec-label">Fuel Type</span>
+            <span class="spec-value">{{ vehicle.fuel_type }}</span>
           </div>
-          <div class="col-md-6 col-lg-4">
-            <div class="spec-detail-item d-flex flex-column gap-1">
-              <span class="label text-silver small" style="opacity: 0.65; text-transform: uppercase; letter-spacing: 0.5px; font-size: 0.72rem; font-weight: 500;">Registration Number</span>
-              <span class="value text-accent font-monospace fw-bold" style="font-size: 0.95rem;">{{ vehicle.vehicle_number }}</span>
-            </div>
+          <div class="spec-tile">
+            <span class="spec-label">Registration Number</span>
+            <span class="spec-value accent">{{ vehicle.vehicle_number }}</span>
           </div>
-          <div class="col-md-6 col-lg-4">
-            <div class="spec-detail-item d-flex flex-column gap-1">
-              <span class="label text-silver small" style="opacity: 0.65; text-transform: uppercase; letter-spacing: 0.5px; font-size: 0.72rem; font-weight: 500;">RC Number</span>
-              <span class="value text-white fw-semibold" style="font-size: 0.95rem;">{{ vehicle.rc_number|default:"N/A" }}</span>
-            </div>
+          <div class="spec-tile">
+            <span class="spec-label">RC Number</span>
+            <span class="spec-value">{{ vehicle.rc_number|default:"N/A" }}</span>
           </div>
-          <div class="col-md-6 col-lg-4">
-            <div class="spec-detail-item d-flex flex-column gap-1">
-              <span class="label text-silver small" style="opacity: 0.65; text-transform: uppercase; letter-spacing: 0.5px; font-size: 0.72rem; font-weight: 500;">Purchase Year</span>
-              <span class="value text-white fw-semibold" style="font-size: 0.95rem;">{{ vehicle.purchase_year }}</span>
-            </div>
+          <div class="spec-tile">
+            <span class="spec-label">Purchase Year</span>
+            <span class="spec-value">{{ vehicle.purchase_year }}</span>
           </div>
-          <div class="col-md-6 col-lg-4">
-            <div class="spec-detail-item d-flex flex-column gap-1">
-              <span class="label text-silver small" style="opacity: 0.65; text-transform: uppercase; letter-spacing: 0.5px; font-size: 0.72rem; font-weight: 500;">Insurance Expiry</span>
-              <span class="value text-white fw-semibold" style="font-size: 0.95rem;">{{ vehicle.insurance_expiry|date:"d M Y"|default:"Not Set" }}</span>
-            </div>
+          <div class="spec-tile">
+            <span class="spec-label">Mileage</span>
+            <span class="spec-value">{{ vehicle.mileage }} km</span>
           </div>
-          <div class="col-md-6 col-lg-4">
-            <div class="spec-detail-item d-flex flex-column gap-1">
-              <span class="label text-silver small" style="opacity: 0.65; text-transform: uppercase; letter-spacing: 0.5px; font-size: 0.72rem; font-weight: 500;">Insurance Status</span>
-              <span class="value text-white fw-semibold" style="font-size: 0.95rem;">
-                <span class="v-status-badge status-{{ vehicle.insurance_status }} px-2 py-1" style="font-size: 0.7rem; border: 1px solid; border-radius: 4px; display: inline-flex; align-items: center; gap: 4px; text-transform: capitalize;">
-                  {% if vehicle.insurance_status == 'valid' %}
-                    <i class="fas fa-shield-alt text-success"></i> Valid
-                  {% elif vehicle.insurance_status == 'expiring' %}
-                    <i class="fas fa-exclamation-triangle text-warning"></i> Expiring Soon
-                  {% elif vehicle.insurance_status == 'expired' %}
-                    <i class="fas fa-times-circle text-danger"></i> Expired
-                  {% else %}
-                    <i class="fas fa-question-circle text-secondary"></i> Not Set
-                  {% endif %}
-                </span>
-              </span>
-            </div>
+          <div class="spec-tile">
+            <span class="spec-label">Insurance Expiry</span>
+            <span class="spec-value">
+              {% if vehicle.insurance_expiry %}
+                {{ vehicle.insurance_expiry|date:"d M Y" }}
+              {% else %}
+                Not Set
+              {% endif %}
+            </span>
+          </div>
+          <div class="spec-tile spec-tile-wide">
+            <span class="spec-label">Insurance Status</span>
+            <span class="spec-value">
+              {% if vehicle.insurance_status == 'valid' %}
+                <span class="insurance-pill insurance-valid">Active</span>
+              {% elif vehicle.insurance_status == 'expiring' %}
+                <span class="insurance-pill insurance-expiring">Expiring Soon</span>
+              {% elif vehicle.insurance_status == 'expired' %}
+                <span class="insurance-pill insurance-expired">Expired</span>
+              {% else %}
+                <span class="insurance-pill insurance-unknown">Not Set</span>
+              {% endif %}
+            </span>
           </div>
         </div>
-      </div>
+      </article>
 
-      <!-- Service History Table -->
-      <div class="glass-panel">
-        <h5 class="text-white fw-bold mb-3 d-flex align-items-center gap-2">
-          <i class="fas fa-history text-accent-cyan"></i> Service History
-        </h5>
-        
+      <article class="detail-panel detail-history-card">
+        <div class="detail-panel-title">
+          <i class="fas fa-history"></i>
+          <h2>Service History</h2>
+        </div>
+
         {% if bookings %}
-          <div class="table-responsive">
-            <table class="table glass-table text-white mb-0" style="font-size: 0.9rem;">
+          <div class="table-responsive detail-history-table-wrap">
+            <table class="table detail-history-table mb-0">
               <thead>
                 <tr>
                   <th>Booking ID</th>
@@ -225,29 +255,42 @@
                   <th>Scheduled Date</th>
                   <th>Cost</th>
                   <th>Status</th>
-                  <th style="text-align: right;">Actions</th>
+                  <th class="text-end">Actions</th>
                 </tr>
               </thead>
               <tbody>
                 {% for booking in bookings %}
-                  <tr style="background: rgba(255,255,255,0.01);">
-                    <td class="align-middle fw-semibold text-accent font-monospace">#{{ booking.id }}</td>
-                    <td class="align-middle">
-                      <span class="d-flex align-items-center gap-2">
-                        <i class="fas {{ booking.service_type.icon|default:'fa-wrench' }}" style="color: #06b6d4;"></i>
-                        {{ booking.service_type.name }}
-                      </span>
+                  <tr data-cost="{{ booking.cost|default:'0' }}">
+                    <td data-label="Booking ID" class="fw-semibold text-accent font-monospace">#{{ booking.id }}</td>
+                    <td data-label="Service Type">
+                      <div class="service-history-service">
+                        <span class="service-history-service-name">
+                          {% if booking.service_type %}
+                            {{ booking.service_type.name }}
+                          {% else %}
+                            Service
+                          {% endif %}
+                        </span>
+                        <span class="service-history-service-sub">
+                          {% if booking.pickup_option %}
+                            Pickup: {{ booking.get_pickup_option_display|default:booking.pickup_option }}
+                          {% else %}
+                            Pickup: Center
+                          {% endif %}
+                        </span>
+                      </div>
                     </td>
-                    <td class="align-middle text-silver">{{ booking.scheduled_date|date:"d M Y" }}</td>
-                    <td class="align-middle fw-semibold">₹{{ booking.cost }}</td>
-                    <td class="align-middle">
-                      <span class="status-badge status-{{ booking.status }}">
+                    <td data-label="Scheduled Date" class="text-silver">{{ booking.scheduled_date|date:"d M Y" }}</td>
+                    <td data-label="Cost" class="fw-bold text-amount">&#8377;{{ booking.cost|default:'0' }}</td>
+                    <td data-label="Status">
+                      <span class="history-status-pill status-{{ booking.status }}">
                         {{ booking.get_status_display }}
                       </span>
                     </td>
-                    <td class="align-middle" style="text-align: right;">
-                      <a href="{% url 'service_history' %}?q={{ booking.id }}" class="v-action-btn primary py-1 px-3 d-inline-flex" style="font-size: 0.78rem; text-decoration: none; border-radius: 6px;">
-                        <i class="fas fa-eye me-1"></i> View
+                    <td data-label="Actions" class="text-end">
+                      <a href="{% url 'service_history' %}?q={{ booking.id }}" class="history-view-btn">
+                        <i class="fas fa-eye"></i>
+                        <span>View</span>
                       </a>
                     </td>
                   </tr>
@@ -256,17 +299,17 @@
             </table>
           </div>
         {% else %}
-          <div class="text-center py-5 text-silver" style="opacity: 0.6;">
-            <i class="fas fa-folder-open d-block fs-2 mb-2" style="color: rgba(255,255,255,0.15);"></i>
-            <span>No service bookings registered for this vehicle.</span>
+          <div class="detail-empty-state">
+            <i class="fas fa-folder-open"></i>
+            <h3>No service bookings registered for this vehicle.</h3>
+            <p>Bookings will appear here once this vehicle is serviced.</p>
           </div>
         {% endif %}
-      </div>
+      </article>
     </div>
-  </div>
+  </section>
 </div>
 
-<!-- DELETE CONFIRMATION MODAL -->
 <div class="delete-modal-backdrop" id="deleteModal">
   <div class="delete-modal-dialog">
     <div class="modal-icon">
@@ -293,25 +336,43 @@
     const modal = document.getElementById('deleteModal');
     const form = document.getElementById('deleteForm');
     const nameEl = document.getElementById('deleteVehicleName');
-    
+
     form.action = '/vehicles/' + vehicleId + '/delete/';
     nameEl.textContent = vehicleName;
     modal.classList.add('show');
     document.body.style.overflow = 'hidden';
   }
-  
+
   function closeDeleteModal() {
     const modal = document.getElementById('deleteModal');
     modal.classList.remove('show');
     document.body.style.overflow = '';
   }
-  
+
   document.getElementById('deleteModal').addEventListener('click', function(e) {
     if (e.target === this) closeDeleteModal();
   });
-  
+
   document.addEventListener('keydown', function(e) {
     if (e.key === 'Escape') closeDeleteModal();
   });
+
+  document.addEventListener('DOMContentLoaded', () => {
+    const totalSpentEl = document.querySelector('.js-total-spent');
+    if (totalSpentEl) {
+      const rows = document.querySelectorAll('.detail-history-table tbody tr[data-cost]');
+      let total = 0;
+      rows.forEach(row => {
+        const value = parseFloat(row.dataset.cost || '0');
+        if (!Number.isNaN(value)) total += value;
+      });
+      totalSpentEl.textContent = '\u20B9' + total.toLocaleString('en-IN', {
+        maximumFractionDigits: 2
+      });
+    }
+  });
 </script>
 {% endblock %}
+
+
+

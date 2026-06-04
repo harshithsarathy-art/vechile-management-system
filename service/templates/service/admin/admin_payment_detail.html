@@ -1,0 +1,104 @@
+{% extends 'service/base.html' %}
+{% load static %}
+
+{% block title %}Payment Detail | VelisCore{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'service/css/dashboard.css' %}">
+<link rel="stylesheet" href="{% static 'service/css/profile.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="fade-in">
+    <div class="dashboard-hero-card mb-4">
+        <div class="dashboard-hero-glow"></div>
+        <div class="dashboard-hero-content">
+            <div class="dashboard-hero-copy">
+                <div class="dashboard-hero-eyebrow">
+                    <i class="fas fa-credit-card"></i>
+                    Payment Record
+                </div>
+                <h2 class="dashboard-hero-title">Payment #{{ payment.transaction_id }}</h2>
+                <p class="dashboard-hero-subtitle">Linked booking #{{ payment.booking.id }} for {{ payment.booking.user.full_name|default:payment.booking.user.username }}.</p>
+            </div>
+        </div>
+    </div>
+
+    <section class="profile-stats-grid dashboard-stats-grid mb-4">
+        <div class="profile-stat-card dashboard-stat-card">
+            <div class="dashboard-stat-icon green"><i class="fas fa-indian-rupee-sign"></i></div>
+            <div class="profile-stat-copy">
+                <div class="dashboard-stat-label">Amount</div>
+                <div class="dashboard-stat-value">&#8377;{{ payment.amount }}</div>
+            </div>
+        </div>
+        <div class="profile-stat-card dashboard-stat-card">
+            <div class="dashboard-stat-icon cyan"><i class="fas fa-wallet"></i></div>
+            <div class="profile-stat-copy">
+                <div class="dashboard-stat-label">Method</div>
+                <div class="dashboard-stat-value">{{ payment.payment_method|title }}</div>
+            </div>
+        </div>
+        <div class="profile-stat-card dashboard-stat-card">
+            <div class="dashboard-stat-icon blue"><i class="fas fa-circle-check"></i></div>
+            <div class="profile-stat-copy">
+                <div class="dashboard-stat-label">Status</div>
+                <div class="dashboard-stat-value">{{ payment.payment_status|title }}</div>
+            </div>
+        </div>
+        <div class="profile-stat-card dashboard-stat-card">
+            <div class="dashboard-stat-icon amber"><i class="fas fa-clock"></i></div>
+            <div class="profile-stat-copy">
+                <div class="dashboard-stat-label">Paid At</div>
+                <div class="dashboard-stat-value" style="font-size: 0.95rem;">{{ payment.paid_at|date:"M d, Y" }}</div>
+            </div>
+        </div>
+    </section>
+
+    <section class="row g-4">
+        <div class="col-lg-7">
+            <div class="dashboard-glass-panel h-100">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h4 class="mb-0">Related Booking</h4>
+                    <a href="{% url 'admin_payments' %}" class="btn btn-sm btn-outline-accent">Back</a>
+                </div>
+                <div class="table-responsive dashboard-table-shell">
+                    <table class="table align-middle mb-0 dashboard-overview-table">
+                        <tbody>
+                            <tr><td>Booking ID</td><td>#{{ payment.booking.id }}</td></tr>
+                            <tr><td>Customer</td><td>{{ payment.booking.user.full_name|default:payment.booking.user.username }}</td></tr>
+                            <tr><td>Vehicle</td><td>{{ payment.booking.vehicle.brand }} {{ payment.booking.vehicle.model }}</td></tr>
+                            <tr><td>Registration</td><td>{{ payment.booking.vehicle.vehicle_number }}</td></tr>
+                            <tr><td>Service</td><td>{{ payment.booking.service_type|default:"N/A" }}</td></tr>
+                            <tr><td>Status</td><td><span class="status-badge status-{{ payment.booking.status }}">{{ payment.booking.get_status_display }}</span></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-5">
+            <div class="dashboard-glass-panel h-100">
+                <h4 class="mb-3">Transaction Details</h4>
+                <div class="profile-summary-list">
+                    <div class="profile-summary-row">
+                        <span class="profile-summary-label">Transaction ID</span>
+                        <span class="profile-summary-value">{{ payment.transaction_id }}</span>
+                    </div>
+                    <div class="profile-summary-row">
+                        <span class="profile-summary-label">Payment Method</span>
+                        <span class="profile-summary-value">{{ payment.payment_method|title }}</span>
+                    </div>
+                    <div class="profile-summary-row">
+                        <span class="profile-summary-label">Collected Amount</span>
+                        <span class="profile-summary-value">&#8377;{{ payment.amount }}</span>
+                    </div>
+                    <div class="profile-summary-row">
+                        <span class="profile-summary-label">Paid At</span>
+                        <span class="profile-summary-value">{{ payment.paid_at|date:"M d, Y h:i A" }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+{% endblock %}

@@ -1,0 +1,133 @@
+{% extends 'service/base.html' %}
+{% load static %}
+
+{% block title %}Customer Detail | VelisCore{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'service/css/dashboard.css' %}">
+<link rel="stylesheet" href="{% static 'service/css/profile.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="profile-page fade-in">
+    <section class="profile-hero-card">
+        <div class="profile-hero-glow"></div>
+        <div class="profile-hero-inner">
+            <div class="profile-avatar-shell">
+                <div class="profile-avatar-ring"></div>
+                {% if user_obj.profile_image %}
+                    <img src="{{ user_obj.profile_image.url }}" alt="Avatar" class="profile-avatar-image">
+                {% else %}
+                    <div class="profile-avatar-fallback">
+                        <i class="fas fa-user"></i>
+                    </div>
+                {% endif %}
+            </div>
+
+            <div class="profile-hero-copy">
+                <div class="profile-eyebrow">Customer Profile</div>
+                <h1 class="profile-name">{{ user_obj.full_name|default:user_obj.username }}</h1>
+                <div class="profile-badges">
+                    <span class="profile-role-badge">{{ user_obj.role|title }}</span>
+                    <span class="profile-status-badge is-active">{% if user_obj.is_active %}Active{% else %}Inactive{% endif %}</span>
+                </div>
+                <p class="profile-subtitle">{{ user_obj.email }}</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="profile-stats-grid dashboard-stats-grid">
+        <div class="profile-stat-card dashboard-stat-card">
+            <div class="dashboard-stat-icon blue"><i class="fas fa-car-side"></i></div>
+            <div class="profile-stat-copy">
+                <div class="dashboard-stat-label">Vehicles</div>
+                <div class="dashboard-stat-value">{{ vehicles|length }}</div>
+            </div>
+        </div>
+        <div class="profile-stat-card dashboard-stat-card">
+            <div class="dashboard-stat-icon cyan"><i class="fas fa-calendar-check"></i></div>
+            <div class="profile-stat-copy">
+                <div class="dashboard-stat-label">Bookings</div>
+                <div class="dashboard-stat-value">{{ bookings|length }}</div>
+            </div>
+        </div>
+        <div class="profile-stat-card dashboard-stat-card">
+            <div class="dashboard-stat-icon green"><i class="fas fa-circle-check"></i></div>
+            <div class="profile-stat-copy">
+                <div class="dashboard-stat-label">Joined</div>
+                <div class="dashboard-stat-value">{{ user_obj.date_joined|date:"M Y" }}</div>
+            </div>
+        </div>
+        <div class="profile-stat-card dashboard-stat-card">
+            <div class="dashboard-stat-icon amber"><i class="fas fa-envelope"></i></div>
+            <div class="profile-stat-copy">
+                <div class="dashboard-stat-label">Email</div>
+                <div class="dashboard-stat-value" style="font-size: 0.95rem;">{{ user_obj.email|default:"N/A" }}</div>
+            </div>
+        </div>
+    </section>
+
+    <section class="row g-4">
+        <div class="col-xl-6">
+            <div class="dashboard-glass-panel h-100">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h4 class="mb-0">Customer Vehicles</h4>
+                    <a href="{% url 'admin_users' %}" class="btn btn-sm btn-outline-accent">Back</a>
+                </div>
+                <div class="table-responsive dashboard-table-shell">
+                    <table class="table align-middle mb-0 dashboard-overview-table">
+                        <thead>
+                            <tr>
+                                <th>Vehicle</th>
+                                <th>Number</th>
+                                <th>Type</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for vehicle in vehicles %}
+                            <tr>
+                                <td>{{ vehicle.brand }} {{ vehicle.model }}</td>
+                                <td>{{ vehicle.vehicle_number }}</td>
+                                <td>{{ vehicle.vehicle_type }}</td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="3">No vehicles found.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-6">
+            <div class="dashboard-glass-panel h-100">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h4 class="mb-0">Customer Bookings</h4>
+                    <a href="{% url 'admin_users' %}" class="btn btn-sm btn-outline-accent">Back</a>
+                </div>
+                <div class="table-responsive dashboard-table-shell">
+                    <table class="table align-middle mb-0 dashboard-overview-table">
+                        <thead>
+                            <tr>
+                                <th>Booking</th>
+                                <th>Vehicle</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for booking in bookings %}
+                            <tr>
+                                <td>#{{ booking.id }}</td>
+                                <td>{{ booking.vehicle.vehicle_number }}</td>
+                                <td><span class="status-badge status-{{ booking.status }}">{{ booking.get_status_display }}</span></td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="3">No bookings found.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+{% endblock %}

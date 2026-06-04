@@ -1,51 +1,59 @@
-<!DOCTYPE html>
 {% extends 'service/base.html' %}
 {% load static %}
-{% block title %}Service History{% endblock %}
-{% block extra_css %}
-<link rel="stylesheet" href="{% static 'service/css/service_history.css' %}">
-{% endblock %}
-{% block content %}
-<div class="container-fluid py-4">
-  <!-- Top Stats -->
-  <div class="row g-4 mb-5">
-    <div class="col-12 col-md-3">
-      <div class="stat-card glass">
-        <div class="icon"><i class="fas fa-list-alt"></i></div>
-        <div class="label">Total Bookings</div>
-        <div class="value" data-count="{{ total_bookings }}">0</div>
-      </div>
-    </div>
-    <div class="col-12 col-md-3">
-      <div class="stat-card glass">
-        <div class="icon"><i class="fas fa-check-circle"></i></div>
-        <div class="label">Completed</div>
-        <div class="value" data-count="{{ completed_services }}">0</div>
-      </div>
-    </div>
-    <div class="col-12 col-md-3">
-      <div class="stat-card glass">
-        <div class="icon"><i class="fas fa-hourglass-half"></i></div>
-        <div class="label">Pending</div>
-        <div class="value" data-count="{{ pending_services }}">0</div>
-      </div>
-    </div>
-    <div class="col-12 col-md-3">
-      <div class="stat-card glass">
-        <div class="icon"><i class="fas fa-piggy-bank"></i></div>
-        <div class="label">Total Spent (₹)</div>
-        <div class="value" data-count="{{ total_spent|floatformat:2 }}">0</div>
-      </div>
-    </div>
-  </div>
 
-  <!-- Filter Bar -->
-  <form id="filter-form" method="get" class="row g-3 align-items-center mb-4">
-    <div class="col-sm-6 col-md-3">
-      <input type="text" name="q" class="form-control" placeholder="Search..." value="{{ search_query }}">
+{% block title %}Service History | VelisCore{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'service/css/service_history.css' %}?v=20260602-1">
+{% endblock %}
+
+{% block content %}
+<section class="history-page">
+  <header class="history-hero">
+    <div class="history-hero-content">
+      <div>
+        <span class="history-eyebrow">VelisCore Service Portal</span>
+        <h1>Service History</h1>
+        <p>Track all your vehicle service bookings and invoices</p>
+      </div>
+      <a href="{% url 'book_service' %}" class="history-hero-action">
+        <i class="fas fa-calendar-plus"></i>
+        <span>Book Service</span>
+      </a>
     </div>
-    <div class="col-sm-6 col-md-2">
-      <select name="status" class="form-select">
+
+    <div class="history-stats-grid">
+      <div class="history-stat-card">
+        <div class="history-stat-icon"><i class="fas fa-list-check"></i></div>
+        <span>Total Bookings</span>
+        <strong class="js-counter" data-count="{{ total_bookings }}">{{ total_bookings }}</strong>
+      </div>
+      <div class="history-stat-card">
+        <div class="history-stat-icon"><i class="fas fa-circle-check"></i></div>
+        <span>Completed Services</span>
+        <strong class="js-counter" data-count="{{ completed_services }}">{{ completed_services }}</strong>
+      </div>
+      <div class="history-stat-card">
+        <div class="history-stat-icon"><i class="fas fa-hourglass-half"></i></div>
+        <span>Pending Services</span>
+        <strong class="js-counter" data-count="{{ pending_services }}">{{ pending_services }}</strong>
+      </div>
+      <div class="history-stat-card">
+        <div class="history-stat-icon"><i class="fas fa-wallet"></i></div>
+        <span>Total Amount Spent</span>
+        <strong class="js-counter" data-count="{{ total_spent|floatformat:2 }}" data-prefix="&#8377;">&#8377;{{ total_spent|floatformat:2 }}</strong>
+      </div>
+    </div>
+  </header>
+
+  <form id="filter-form" method="get" class="history-filter-bar">
+    <div class="history-search-field">
+      <i class="fas fa-search"></i>
+      <input type="text" name="q" class="form-control" placeholder="Search service, vehicle, plate, or booking ID" value="{{ search_query }}">
+    </div>
+
+    <div class="history-filter-field">
+      <select name="status" class="form-select" aria-label="Status filter">
         <option value="all" {% if status_filter == 'all' or not status_filter %}selected{% endif %}>All Status</option>
         <option value="pending" {% if status_filter == 'pending' %}selected{% endif %}>Pending</option>
         <option value="confirmed" {% if status_filter == 'confirmed' %}selected{% endif %}>Confirmed</option>
@@ -54,44 +62,37 @@
         <option value="cancelled" {% if status_filter == 'cancelled' %}selected{% endif %}>Cancelled</option>
       </select>
     </div>
-    <div class="col-sm-6 col-md-2">
-      <select name="vehicle" class="form-select">
+
+    <div class="history-filter-field">
+      <select name="vehicle" class="form-select" aria-label="Vehicle filter">
         <option value="" {% if not vehicle_filter %}selected{% endif %}>All Vehicles</option>
         {% for veh in user_vehicles %}
           <option value="{{ veh.id }}" {% if vehicle_filter|add:'' == veh.id|stringformat:'s' %}selected{% endif %}>{{ veh.brand }} {{ veh.model }}</option>
         {% endfor %}
       </select>
     </div>
-    <div class="col-sm-6 col-md-2">
-      <input type="date" name="date_from" class="form-control" value="{{ date_from }}">
-    </div>
-    <div class="col-sm-6 col-md-2">
-      <input type="date" name="date_to" class="form-control" value="{{ date_to }}">
-    </div>
-    <div class="col-12 col-md-1 d-grid">
-      <button type="submit" class="btn btn-primary">Filter</button>
-    </div>
-    <div class="col-12 col-md-1 d-grid">
-      <a href="{% url 'service_history' %}" class="btn btn-outline-secondary">Reset</a>
-    </div>
   </form>
 
-  <!-- Booking Cards -->
-  <div class="row g-4" id="booking-cards">
+  <div class="history-cards-grid" id="booking-cards">
     {% if bookings %}
       {% for booking in bookings %}
         {% include 'service/customer/service_card.html' with booking=booking %}
       {% endfor %}
     {% else %}
-      <div class="col-12 text-center py-5">
-        <img src="{% static 'service/images/empty_state.svg' %}" alt="No bookings" class="mb-4" style="max-width:200px; opacity:0.6;">
-        <h3 class="text-muted">No service history yet</h3>
-        <a href="{% url 'book_service' %}" class="btn btn-lg btn-success mt-3">Book Your First Service</a>
+      <div class="history-empty-state">
+        <div class="history-empty-icon"><i class="fas fa-car-on"></i></div>
+        <h2>No service history yet</h2>
+        <p>Your completed and upcoming service bookings will appear here once you schedule your first visit.</p>
+        <a href="{% url 'book_service' %}" class="history-empty-action">
+          <i class="fas fa-calendar-plus"></i>
+          <span>Book Your First Service</span>
+        </a>
       </div>
     {% endif %}
   </div>
-</div>
+</section>
 {% endblock %}
+
 {% block extra_js %}
 <script src="{% static 'service/js/service_history.js' %}"></script>
 {% endblock %}

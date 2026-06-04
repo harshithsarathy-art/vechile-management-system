@@ -55,29 +55,108 @@
             <div class="collapse navbar-collapse" id="navbarNav">
                 <ul class="navbar-nav ms-auto align-items-center">
                     {% if user.is_authenticated %}
-                        <li class="nav-item position-relative me-3">
-                            <a class="nav-link" href="{% url 'notifications' %}">
-                                <i class="fas fa-bell fs-5"></i>
-                                <!-- If unread notifications > 0 -->
-                                <span class="position-absolute top-0 start-100 translate-middle p-1 bg-danger border border-light rounded-circle">
-                                    <span class="visually-hidden">New alerts</span>
-                                </span>
-                            </a>
-                        </li>
-                        <li class="nav-item dropdown">
-                            <a class="nav-link dropdown-toggle d-flex align-items-center" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown">
-                                {% if user.profile_image %}
-                                    <img src="{{ user.profile_image.url }}" alt="Avatar" class="rounded-circle me-2" width="32" height="32" style="object-fit: cover;">
-                                {% else %}
-                                    <div class="rounded-circle bg-secondary d-flex justify-content-center align-items-center me-2" style="width: 32px; height: 32px;">
-                                        <i class="fas fa-user text-white"></i>
+                        {% if user.role == 'admin' or user.is_staff %}
+                            <li class="nav-item dropdown notification-dropdown me-3">
+                                <button class="nav-link notification-bell dropdown-toggle border-0" type="button" id="notificationDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                                    <span class="notification-bell-icon">
+                                        <i class="fas fa-bell"></i>
+                                    </span>
+                                    {% if admin_notification_count %}
+                                        <span class="notification-badge notification-badge-pulse" aria-label="Unread notifications">
+                                            {{ admin_notification_count }}
+                                        </span>
+                                    {% endif %}
+                                </button>
+                                <div class="dropdown-menu dropdown-menu-end notification-preview-menu admin-notification-menu glass-panel border-0 p-0 shadow">
+                                    <div class="notification-preview-header">
+                                        <div>
+                                            <div class="notification-preview-eyebrow">Notifications</div>
+                                            <div class="notification-preview-title">Latest updates</div>
+                                        </div>
                                     </div>
-                                {% endif %}
-                                {{ user.username }}
-                            </a>
-                            <ul class="dropdown-menu dropdown-menu-end glass-panel border-0 p-2 shadow" style="min-width: 200px;">
-                                <li><a class="dropdown-item text-white py-2 rounded mb-1" href="{% url 'profile' %}"><i class="fas fa-user-circle me-2 text-accent"></i> My Profile</a></li>
-                                <li><a class="dropdown-item text-white py-2 rounded mb-1" href="{% url 'customer_dashboard' %}"><i class="fas fa-th-large me-2 text-accent"></i> Dashboard</a></li>
+                                    <div class="notification-preview-list admin-notification-list">
+                                        {% for group in admin_notification_groups %}
+                                            <div class="notification-feed-group">
+                                                <div class="notification-feed-group-label">{{ group.label }}</div>
+                                                {% if group.items %}
+                                                    {% for item in group.items %}
+                                                        <a href="{{ item.url }}" class="notification-preview-item notification-feed-item">
+                                                            <div class="notification-feed-icon">
+                                                                <i class="fas {{ item.icon }}"></i>
+                                                            </div>
+                                                            <div class="notification-preview-copy">
+                                                                <strong>{{ item.title }}</strong>
+                                                                <span>{{ item.message }}</span>
+                                                            </div>
+                                                            <small>{% if item.created_at %}{{ item.created_at|timesince }} ago{% else %}Alert{% endif %}</small>
+                                                        </a>
+                                                    {% endfor %}
+                                                {% else %}
+                                                    <div class="notification-preview-empty notification-preview-empty-compact">
+                                                        <i class="fas fa-bell-slash"></i>
+                                                        <span>{{ group.empty }}</span>
+                                                    </div>
+                                                {% endif %}
+                                            </div>
+                                        {% endfor %}
+                                    </div>
+                                </div>
+                            </li>
+                        {% else %}
+                            <li class="nav-item dropdown notification-dropdown me-3">
+                                <button class="nav-link notification-bell dropdown-toggle border-0" type="button" id="notificationDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                                    <span class="notification-bell-icon">
+                                        <i class="fas fa-bell"></i>
+                                    </span>
+                                    {% if notifications_count or notifications %}
+                                        <span class="notification-badge notification-badge-pulse" aria-label="Unread notifications">
+                                            {% if notifications_count %}{{ notifications_count }}{% elif notifications %}{{ notifications|length }}{% endif %}
+                                        </span>
+                                    {% endif %}
+                                </button>
+                                <div class="dropdown-menu dropdown-menu-end notification-preview-menu glass-panel border-0 p-0 shadow">
+                                    <div class="notification-preview-header">
+                                        <div>
+                                            <div class="notification-preview-eyebrow">Notifications</div>
+                                            <div class="notification-preview-title">Latest updates</div>
+                                        </div>
+                                    </div>
+                                    <div class="notification-preview-list">
+                                        {% if notifications %}
+                                            {% for note in notifications|slice:":3" %}
+                                                <a href="{% url 'notifications' %}" class="notification-preview-item {% if not note.is_read %}is-unread{% endif %}">
+                                                    <div class="notification-preview-dot"></div>
+                                                    <div class="notification-preview-copy">
+                                                        <strong>{{ note.title }}</strong>
+                                                        <span>{{ note.message|truncatechars:72 }}</span>
+                                                    </div>
+                                                    <small>{{ note.created_at|timesince }} ago</small>
+                                                </a>
+                                            {% endfor %}
+                                        {% else %}
+                                            <div class="notification-preview-empty">
+                                                <i class="fas fa-bell-slash"></i>
+                                                <span>No recent notifications</span>
+                                            </div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </li>
+                        {% endif %}
+                        <li class="nav-item nav-profile-divider"></li>
+                        <li class="nav-item dropdown user-profile-dropdown">
+                            <button class="nav-link dropdown-toggle user-profile-toggle border-0 bg-transparent" type="button" id="userDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                                <span class="user-profile-copy">
+                                    <span class="user-profile-name">{{ display_name|default:user.username }}</span>
+                                    <span class="user-profile-role">{% if user.role == 'admin' or user.is_staff %}SYSTEM ADMIN{% else %}Premium Customer{% endif %}</span>
+                                </span>
+                                <span class="user-profile-chevron">
+                                    <i class="fas fa-chevron-down"></i>
+                                </span>
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end glass-panel premium-dropdown border-0 p-2 shadow">
+                                <li><a class="dropdown-item text-white py-2 rounded mb-1" href="{% if user.role == 'admin' or user.is_staff %}{% url 'admin_profile' %}{% else %}{% url 'profile' %}{% endif %}"><i class="fas fa-user-circle me-2 text-accent"></i> My Profile</a></li>
+                                <li><a class="dropdown-item text-white py-2 rounded mb-1" href="{% if user.role == 'admin' or user.is_staff %}{% url 'admin_dashboard' %}{% else %}{% url 'customer_dashboard' %}{% endif %}"><i class="fas fa-th-large me-2 text-accent"></i> Dashboard</a></li>
                                 <li><hr class="dropdown-divider border-secondary"></li>
                                 <li>
                                     <a class="dropdown-item text-danger py-2 rounded" href="{% url 'logout' %}"><i class="fas fa-sign-out-alt me-2"></i> Logout</a>
@@ -100,25 +179,30 @@
                 <nav class="col-md-3 col-lg-2 d-md-block premium-sidebar collapse" id="sidebarMenu">
                     <div class="position-sticky pt-4">
                         {% if user.role == 'customer' %}
+                            <div class="sidebar-section-label">Main Menu</div>
                             <ul class="nav flex-column gap-2">
                                 <li class="nav-item">
                                     <a class="sidebar-link {% if request.resolver_match.url_name == 'customer_dashboard' %}active{% endif %}" href="{% url 'customer_dashboard' %}">
-                                        <i class="fas fa-th-large w-20px"></i> Dashboard
+                                        <i class="fas fa-gauge-high sidebar-icon"></i>
+                                        <span>Dashboard</span>
                                     </a>
                                 </li>
                                 <li class="nav-item">
                                     <a class="sidebar-link {% if request.resolver_match.url_name == 'vehicle_list' %}active{% endif %}" href="{% url 'vehicle_list' %}">
-                                        <i class="fas fa-car w-20px"></i> My Vehicles
+                                        <i class="fas fa-car-side sidebar-icon"></i>
+                                        <span>My Vehicles</span>
                                     </a>
                                 </li>
                                 <li class="nav-item">
                                     <a class="sidebar-link {% if request.resolver_match.url_name == 'book_service' %}active{% endif %}" href="{% url 'book_service' %}">
-                                        <i class="fas fa-tools w-20px"></i> Book Service
+                                        <i class="fas fa-screwdriver-wrench sidebar-icon"></i>
+                                        <span>Book Service</span>
                                     </a>
                                 </li>
                                 <li class="nav-item">
                                     <a class="sidebar-link {% if request.resolver_match.url_name == 'service_history' %}active{% endif %}" href="{% url 'service_history' %}">
-                                        <i class="fas fa-history w-20px"></i> Service History
+                                        <i class="fas fa-clock-rotate-left sidebar-icon"></i>
+                                        <span>Service History</span>
                                     </a>
                                 </li>
                             </ul>
@@ -126,52 +210,32 @@
                             <ul class="nav flex-column gap-2">
                                 <li class="nav-item">
                                     <a class="sidebar-link {% if request.resolver_match.url_name == 'admin_dashboard' %}active{% endif %}" href="{% url 'admin_dashboard' %}">
-                                        <i class="fas fa-chart-line w-20px"></i> Dashboard
+                                        <i class="fas fa-chart-line sidebar-icon"></i><span>Dashboard</span>
                                     </a>
                                 </li>
                                 <li class="nav-item">
                                     <a class="sidebar-link {% if request.resolver_match.url_name == 'admin_users' %}active{% endif %}" href="{% url 'admin_users' %}">
-                                        <i class="fas fa-users w-20px"></i> Customers
+                                        <i class="fas fa-users sidebar-icon"></i><span>Customers</span>
                                     </a>
                                 </li>
                                 <li class="nav-item">
                                     <a class="sidebar-link {% if request.resolver_match.url_name == 'admin_vehicles' %}active{% endif %}" href="{% url 'admin_vehicles' %}">
-                                        <i class="fas fa-car w-20px"></i> Vehicles
+                                        <i class="fas fa-car sidebar-icon"></i><span>Vehicles</span>
                                     </a>
                                 </li>
                                 <li class="nav-item">
                                     <a class="sidebar-link {% if request.resolver_match.url_name == 'admin_bookings' %}active{% endif %}" href="{% url 'admin_bookings' %}">
-                                        <i class="fas fa-calendar-alt w-20px"></i> Bookings
+                                        <i class="fas fa-calendar-alt sidebar-icon"></i><span>Bookings</span>
                                     </a>
                                 </li>
                                 <li class="nav-item">
                                     <a class="sidebar-link {% if request.resolver_match.url_name == 'admin_payments' %}active{% endif %}" href="{% url 'admin_payments' %}">
-                                        <i class="fas fa-credit-card w-20px"></i> Payments
-                                    </a>
-                                </li>
-                                <li class="nav-item">
-                                    <a class="sidebar-link {% if request.resolver_match.url_name == 'admin_invoices' %}active{% endif %}" href="{% url 'admin_invoices' %}">
-                                        <i class="fas fa-file-invoice-dollar w-20px"></i> Invoices
-                                    </a>
-                                </li>
-                                <li class="nav-item">
-                                    <a class="sidebar-link {% if request.resolver_match.url_name == 'admin_notifications' %}active{% endif %}" href="{% url 'admin_notifications' %}">
-                                        <i class="fas fa-bell w-20px"></i> Notifications
-                                    </a>
-                                </li>
-                                <li class="nav-item">
-                                    <a class="sidebar-link {% if request.resolver_match.url_name == 'admin_reports' %}active{% endif %}" href="{% url 'admin_reports' %}">
-                                        <i class="fas fa-chart-bar w-20px"></i> Reports
-                                    </a>
-                                </li>
-                                <li class="nav-item">
-                                    <a class="sidebar-link {% if request.resolver_match.url_name == 'admin_settings' %}active{% endif %}" href="{% url 'admin_settings' %}">
-                                        <i class="fas fa-cog w-20px"></i> Settings
+                                        <i class="fas fa-credit-card sidebar-icon"></i><span>Payments</span>
                                     </a>
                                 </li>
                                 <li class="nav-item">
                                     <a class="sidebar-link text-danger" href="{% url 'logout' %}">
-                                        <i class="fas fa-sign-out-alt w-20px"></i> Logout
+                                        <i class="fas fa-sign-out-alt sidebar-icon"></i><span>Logout</span>
                                     </a>
                                 </li>
                             </ul>
@@ -194,13 +258,5 @@
     <!-- Custom JS -->
     <script src="{% static 'service/js/main.js' %}"></script>
     {% block extra_js %}{% endblock %}
-    
-    <style>
-        /* Temp fix for dropdown hover */
-        .dropdown-item:hover {
-            background-color: rgba(255, 255, 255, 0.1);
-        }
-        .w-20px { width: 20px; text-align: center; }
-    </style>
 </body>
 </html>

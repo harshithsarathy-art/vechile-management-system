@@ -1,4 +1,4 @@
-{% extends 'service/base.html' %}
+﻿{% extends 'service/base.html' %}
 {% load static %}
 
 {% block title %}Book Service | VelisCore{% endblock %}
@@ -25,8 +25,7 @@
       <i class="fas fa-plus me-2"></i>Add Vehicle First
     </a>
   </div>
-  {% else %}
-
+{% else %}
   <form method="post" id="bookingForm" class="booking-container">
     {% csrf_token %}
     
@@ -35,7 +34,7 @@
       
       <!-- 1. Vehicle Selection -->
       <div class="booking-panel">
-        <h5 class="section-title"><i class="fas fa-car"></i> 1. Select Vehicle</h5>
+        <h5 class="section-title"><i class="fas fa-car"></i> Select Vehicle</h5>
         <select name="vehicle" id="id_vehicle" class="form-select glass-input w-100" required>
           <option value="" disabled {% if not form.vehicle.value %}selected{% endif %}>Choose your vehicle...</option>
           {% for v in user_vehicles %}
@@ -49,11 +48,11 @@
 
       <!-- 2. Service Type -->
       <div class="booking-panel">
-        <h5 class="section-title"><i class="fas fa-wrench"></i> 2. Select Service Type</h5>
+        <h5 class="section-title"><i class="fas fa-wrench"></i> Choose Service</h5>
         <div class="service-type-grid">
           {% for st in service_types %}
           <label class="radio-card service-type-card">
-            <input type="radio" name="service_type" value="{{ st.id }}" {% if form.service_type.value|stringformat:"s" == st.id|stringformat:"s" %}checked{% endif %} required>
+            <input type="checkbox" name="service_types" value="{{ st.id }}" {% if st.id|stringformat:"s" in selected_services %}checked{% endif %}>
             <div class="card-content">
               <i class="{{ st.icon }}"></i>
               <span class="card-title">{{ st.name }}</span>
@@ -62,12 +61,11 @@
           </label>
           {% endfor %}
         </div>
-        {% if form.service_type.errors %}<div class="text-danger small mt-1">{{ form.service_type.errors.0 }}</div>{% endif %}
       </div>
 
       <!-- 3. Date & Time -->
       <div class="booking-panel">
-        <h5 class="section-title"><i class="fas fa-calendar-alt"></i> 3. Date & Time</h5>
+        <h5 class="section-title"><i class="fas fa-calendar-alt"></i> Schedule</h5>
         <div class="row g-4">
           <div class="col-md-6">
             <label class="form-label text-silver small fw-semibold">Select Date</label>
@@ -93,7 +91,7 @@
 
       <!-- 4. Pickup Option -->
       <div class="booking-panel">
-        <h5 class="section-title"><i class="fas fa-map-marker-alt"></i> 4. Pickup & Drop</h5>
+        <h5 class="section-title"><i class="fas fa-map-marker-alt"></i> Pickup & Drop</h5>
         <div class="option-grid mb-3">
           <label class="radio-card pickup-option">
             <input type="radio" name="pickup_option" value="center" {% if form.pickup_option.value == 'center' or not form.pickup_option.value %}checked{% endif %} required>
@@ -126,37 +124,9 @@
         </div>
       </div>
 
-      <!-- 5. Priority -->
+      <!-- 5. Additional Notes -->
       <div class="booking-panel">
-        <h5 class="section-title"><i class="fas fa-tachometer-alt"></i> 5. Priority Level</h5>
-        <div class="option-grid">
-          <label class="radio-card priority-normal">
-            <input type="radio" name="priority" value="normal" {% if form.priority.value == 'normal' or not form.priority.value %}checked{% endif %} required>
-            <div class="option-content">
-              <span class="title">Normal</span>
-              <span class="desc">Standard queue</span>
-            </div>
-          </label>
-          <label class="radio-card priority-urgent">
-            <input type="radio" name="priority" value="urgent" {% if form.priority.value == 'urgent' %}checked{% endif %}>
-            <div class="option-content">
-              <span class="title">Urgent</span>
-              <span class="desc">+20% price</span>
-            </div>
-          </label>
-          <label class="radio-card priority-emergency">
-            <input type="radio" name="priority" value="emergency" {% if form.priority.value == 'emergency' %}checked{% endif %}>
-            <div class="option-content">
-              <span class="title">Emergency</span>
-              <span class="desc">+40% price</span>
-            </div>
-          </label>
-        </div>
-      </div>
-
-      <!-- 6. Additional Notes -->
-      <div class="booking-panel">
-        <h5 class="section-title"><i class="fas fa-comment-alt"></i> 6. Issue Description</h5>
+        <h5 class="section-title"><i class="fas fa-comment-alt"></i> Issue Description</h5>
         <textarea name="additional_notes" id="id_additional_notes" class="form-control glass-input" rows="3" placeholder="Describe your issue or specific service requirements (max 500 characters)..." maxlength="500">{{ form.additional_notes.value|default_if_none:'' }}</textarea>
       </div>
 
@@ -164,22 +134,28 @@
     
     <!-- Right Column: Live Summary -->
     <div class="booking-summary-col">
-      <div class="booking-panel summary-panel">
-        <h4 class="text-white fw-bold border-bottom border-secondary pb-3 mb-4">Booking Summary</h4>
-        
-        <div class="summary-item">
-          <div class="summary-label">Vehicle</div>
-          <div class="summary-value" id="sumVehicle"><span class="placeholder">Select vehicle</span></div>
+      <div class="booking-panel summary-panel booking-summary-card">
+        <div class="booking-summary-header">
+          <div>
+            <div class="booking-summary-eyebrow">Premium Summary</div>
+            <h4 class="text-white fw-bold mb-0">Booking Summary</h4>
+          </div>
+          <span class="booking-summary-badge">Live</span>
         </div>
         
         <div class="summary-item">
-          <div class="summary-label">Service Type</div>
-          <div class="summary-value" id="sumService"><span class="placeholder">Select service</span></div>
+          <div class="summary-label">Vehicle</div>
+          <div class="summary-value summary-placeholder" id="sumVehicle">-</div>
+        </div>
+        
+        <div class="summary-item">
+          <div class="summary-label">Selected Services</div>
+          <div class="summary-value summary-placeholder" id="sumService">-</div>
         </div>
         
         <div class="summary-item">
           <div class="summary-label">Date & Time</div>
-          <div class="summary-value" id="sumDateTime"><span class="placeholder">Select schedule</span></div>
+          <div class="summary-value summary-placeholder" id="sumDateTime">-</div>
         </div>
         
         <div class="summary-item">
@@ -187,20 +163,11 @@
           <div class="summary-value text-info" id="sumPickup">Bring to Center</div>
         </div>
         
-        <div class="summary-item">
-          <div class="summary-label">Priority</div>
-          <div class="summary-value text-success" id="sumPriority">Normal</div>
-        </div>
-        
         <!-- Pricing Breakdown -->
         <div class="price-breakdown">
           <div class="price-row">
             <span>Base Price:</span>
             <span id="priceBase">₹0</span>
-          </div>
-          <div class="price-row" id="rowPriority" style="display: none;">
-            <span id="labelPriority">Priority:</span>
-            <span id="pricePriority">+₹0</span>
           </div>
           <div class="price-row" id="rowPickup" style="display: none;">
             <span id="labelPickup">Pickup:</span>
@@ -211,8 +178,9 @@
             <span id="priceTotal">₹0</span>
           </div>
         </div>
+        <div id="summarySelectionError" class="text-danger small mt-3" {% if service_selection_error %}style="display:block;"{% else %}style="display:none;"{% endif %}>Select at least one service</div>
         
-        <button type="submit" class="btn btn-premium w-100 mt-4 py-3 fw-bold" style="font-size: 1.05rem;">
+        <button type="submit" id="confirmBookingBtn" class="btn btn-premium w-100 mt-4 py-3 fw-bold" style="font-size: 1.05rem;" {% if not selected_services %}disabled{% endif %}>
           Confirm Booking
         </button>
       </div>
@@ -249,26 +217,23 @@
   // Elements
   const form = document.getElementById('bookingForm');
   const selVehicle = document.getElementById('id_vehicle');
-  const radService = document.querySelectorAll('input[name="service_type"]');
+  const chkServices = document.querySelectorAll('input[name="service_types"]');
   const inpDate = document.getElementById('id_scheduled_date');
   const radTime = document.querySelectorAll('input[name="scheduled_time"]');
   const radPickup = document.querySelectorAll('input[name="pickup_option"]');
-  const radPriority = document.querySelectorAll('input[name="priority"]');
   const addrContainer = document.getElementById('addressFieldContainer');
   const addrInput = document.getElementById('id_address');
+  const summarySelectionError = document.getElementById('summarySelectionError');
+  const confirmBookingBtn = document.getElementById('confirmBookingBtn');
   
   // Summary Elements
   const sumVehicle = document.getElementById('sumVehicle');
   const sumService = document.getElementById('sumService');
   const sumDateTime = document.getElementById('sumDateTime');
   const sumPickup = document.getElementById('sumPickup');
-  const sumPriority = document.getElementById('sumPriority');
   
   // Price Elements
   const pBase = document.getElementById('priceBase');
-  const rowPriority = document.getElementById('rowPriority');
-  const lblPriority = document.getElementById('labelPriority');
-  const pPriority = document.getElementById('pricePriority');
   const rowPickup = document.getElementById('rowPickup');
   const lblPickup = document.getElementById('labelPickup');
   const pPickup = document.getElementById('pricePickup');
@@ -278,8 +243,19 @@
   if(selVehicle) selVehicle.addEventListener('change', updateLiveSummary);
   inpDate?.addEventListener('change', updateLiveSummary);
   
-  [radService, radTime, radPickup, radPriority].forEach(group => {
+  chkServices.forEach(r => r.addEventListener('change', updateLiveSummary));
+  [radTime, radPickup].forEach(group => {
     group.forEach(r => r.addEventListener('change', updateLiveSummary));
+  });
+
+  form?.addEventListener('submit', (e) => {
+    const selected = document.querySelectorAll('input[name="service_types"]:checked');
+    if (selected.length === 0) {
+      e.preventDefault();
+      if (summarySelectionError) summarySelectionError.style.display = 'block';
+      if (confirmBookingBtn) confirmBookingBtn.disabled = true;
+      return;
+    }
   });
 
   function updateLiveSummary() {
@@ -289,15 +265,33 @@
     if (selVehicle.selectedIndex > 0) {
       const vName = selVehicle.options[selVehicle.selectedIndex].getAttribute('data-name');
       sumVehicle.innerHTML = vName;
+      sumVehicle.classList.remove('summary-placeholder');
+    } else {
+      sumVehicle.textContent = '-';
+      sumVehicle.classList.add('summary-placeholder');
     }
     
-    // Service Type & Base Price
+    // Selected Services & Base Price
     let basePrice = 0;
-    let selectedService = document.querySelector('input[name="service_type"]:checked');
-    if (selectedService && serviceData[selectedService.value]) {
-      const srv = serviceData[selectedService.value];
-      sumService.innerHTML = srv.name;
-      basePrice = srv.price;
+    const selectedServices = document.querySelectorAll('input[name="service_types"]:checked');
+    if (selectedServices.length > 0) {
+      const names = [];
+      selectedServices.forEach(chk => {
+        const srv = serviceData[chk.value];
+        if (srv) {
+          names.push(srv.name);
+          basePrice += srv.price;
+        }
+      });
+      sumService.innerHTML = names.map(name => `&bull; ${name}`).join('<br>');
+      sumService.classList.remove('summary-placeholder');
+      if (summarySelectionError) summarySelectionError.style.display = 'none';
+      if (confirmBookingBtn) confirmBookingBtn.disabled = false;
+    } else {
+      sumService.textContent = '-';
+      sumService.classList.add('summary-placeholder');
+      if (summarySelectionError) summarySelectionError.style.display = 'block';
+      if (confirmBookingBtn) confirmBookingBtn.disabled = true;
     }
     
     // Date & Time
@@ -307,6 +301,10 @@
       let tStr = tVal ? tVal.nextElementSibling.textContent.trim() : 'Select time';
       let dStr = dVal ? new Date(dVal).toLocaleDateString('en-GB', {day:'numeric', month:'short'}) : 'Select date';
       sumDateTime.innerHTML = `${dStr}, ${tStr}`;
+      sumDateTime.classList.remove('summary-placeholder');
+    } else {
+      sumDateTime.textContent = '-';
+      sumDateTime.classList.add('summary-placeholder');
     }
     
     // Pickup Option
@@ -335,34 +333,13 @@
       pPickup.textContent = '+₹500';
     }
     
-    // Priority
-    let prioVal = document.querySelector('input[name="priority"]:checked')?.value || 'normal';
-    let prioMultiplier = 0;
-    if (prioVal === 'normal') {
-      sumPriority.innerHTML = 'Normal';
-      sumPriority.className = 'summary-value text-success';
-      rowPriority.style.display = 'none';
-    } else if (prioVal === 'urgent') {
-      sumPriority.innerHTML = 'Urgent';
-      sumPriority.className = 'summary-value text-warning';
-      prioMultiplier = 0.20;
-      rowPriority.style.display = 'flex';
-      lblPriority.textContent = 'Urgent (20%):';
-    } else if (prioVal === 'emergency') {
-      sumPriority.innerHTML = 'Emergency';
-      sumPriority.className = 'summary-value text-danger';
-      prioMultiplier = 0.40;
-      rowPriority.style.display = 'flex';
-      lblPriority.textContent = 'Emergency (40%):';
-    }
-    
     // Calculate Total
-    let prioCost = basePrice * prioMultiplier;
-    let total = basePrice + prioCost + pickupCost;
+    let total = basePrice + pickupCost;
     
     pBase.textContent = `₹${basePrice.toFixed(0)}`;
-    if(prioCost > 0) pPriority.textContent = `+₹${prioCost.toFixed(0)}`;
     pTotal.textContent = `₹${total.toFixed(0)}`;
   }
+
+  updateLiveSummary();
 </script>
 {% endblock %}

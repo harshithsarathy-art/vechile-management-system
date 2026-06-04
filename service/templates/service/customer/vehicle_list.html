@@ -8,7 +8,7 @@
 {% endblock %}
 
 {% block content %}
-<div class="fade-in">
+<div class="vehicles-page">
 
   <!-- ============================== -->
   <!-- HEADER                         -->
@@ -18,16 +18,10 @@
       <h2 class="fw-bold mb-1 text-white">My Vehicles</h2>
       <p class="text-silver mb-0" style="opacity: 0.75;">Manage all your registered vehicles</p>
     </div>
-    <div class="d-flex align-items-center gap-3">
-      <span class="vehicles-count-badge">
-        <i class="fas fa-car-side"></i>
-        {{ vehicles|length }} vehicle{{ vehicles|length|pluralize }}
-      </span>
-      <a href="{% url 'add_vehicle' %}" class="btn btn-premium d-flex align-items-center gap-2 py-2 px-3">
-        <i class="fas fa-plus"></i>
-        <span>Add Vehicle</span>
-      </a>
-    </div>
+    <a href="{% url 'add_vehicle' %}" class="btn btn-premium d-flex align-items-center gap-2 py-2 px-3">
+      <i class="fas fa-plus"></i>
+      <span>Add Vehicle</span>
+    </a>
   </div>
 
   <!-- ============================== -->
@@ -84,22 +78,26 @@
         
         <!-- Vehicle Type Badge -->
         <span class="v-type-badge">
-          <i class="fas {% if vehicle.vehicle_type == 'Bike' %}fa-motorcycle{% elif vehicle.vehicle_type == 'Truck' %}fa-truck{% else %}fa-car{% endif %} me-1"></i>
-          {{ vehicle.vehicle_type }}
+          <i class="fas {% if vehicle.fuel_type == 'Electric' %}fa-bolt{% elif vehicle.vehicle_type == 'Bike' %}fa-motorcycle{% elif vehicle.vehicle_type == 'Truck' %}fa-truck{% else %}fa-car{% endif %} me-1"></i>
+          {% if vehicle.fuel_type == 'Electric' %}
+            Electric
+          {% else %}
+            {{ vehicle.vehicle_type }}
+          {% endif %}
         </span>
         
         <!-- Service Status Badge -->
-        <span class="v-status-badge status-{{ vehicle.service_due_status }}">
-          {% if vehicle.service_due_status == 'active' %}
-            <i class="fas fa-check-circle"></i> Active
-          {% elif vehicle.service_due_status == 'due' %}
-            <i class="fas fa-exclamation-triangle"></i> Service Due
-          {% elif vehicle.service_due_status == 'insurance_expired' %}
-            <i class="fas fa-times-circle"></i> Insurance Expired
-          {% elif vehicle.service_due_status == 'new' %}
-            <i class="fas fa-sparkles"></i> New Vehicle
-          {% endif %}
-        </span>
+        {% if vehicle.service_due_status != 'new' %}
+          <span class="v-status-badge status-{{ vehicle.service_due_status }}">
+            {% if vehicle.service_due_status == 'active' %}
+              <i class="fas fa-check-circle"></i> Active
+            {% elif vehicle.service_due_status == 'due' %}
+              <i class="fas fa-exclamation-triangle"></i> Service Due
+            {% elif vehicle.service_due_status == 'insurance_expired' %}
+              <i class="fas fa-shield-alt"></i> Insurance Due Soon
+            {% endif %}
+          </span>
+        {% endif %}
       </div>
       
       <!-- Card Body -->
@@ -107,6 +105,19 @@
         <div>
           <h5 class="v-card-title">{{ vehicle.brand }} {{ vehicle.model }}</h5>
           <span class="v-card-reg">{{ vehicle.vehicle_number }}</span>
+          {% if vehicle.service_due_status != 'new' %}
+            <div class="mt-2">
+              <span class="v-status-chip status-{{ vehicle.service_due_status }}">
+                {% if vehicle.service_due_status == 'active' %}
+                  <i class="fas fa-check-circle"></i> Active
+                {% elif vehicle.service_due_status == 'due' %}
+                  <i class="fas fa-exclamation-triangle"></i> Service Due
+                {% elif vehicle.service_due_status == 'insurance_expired' %}
+                  <i class="fas fa-shield-halved"></i> Insurance Attention
+                {% endif %}
+              </span>
+            </div>
+          {% endif %}
         </div>
         
         <div class="v-specs-grid">
@@ -135,13 +146,13 @@
       <div class="v-card-actions">
         <a href="{% url 'vehicle_detail' vehicle.id %}" class="v-action-btn primary" title="View Details">
           <i class="fas fa-info-circle"></i>
-          <span>View Details</span>
+          <span>View</span>
         </a>
-        <a href="{% url 'edit_vehicle' vehicle.id %}" class="v-action-btn" title="Edit Vehicle">
+        <a href="{% url 'edit_vehicle' vehicle.id %}" class="v-action-btn edit" title="Edit Vehicle">
           <i class="fas fa-edit"></i>
           <span>Edit</span>
         </a>
-        <button type="button" class="v-action-btn danger" title="Delete Vehicle" onclick="openDeleteModal('{{ vehicle.id }}', '{{ vehicle.brand }} {{ vehicle.model }}')">
+        <button type="button" class="v-action-btn delete" title="Delete Vehicle" onclick="openDeleteModal('{{ vehicle.id }}', '{{ vehicle.brand }} {{ vehicle.model }}')">
           <i class="fas fa-trash-alt"></i>
           <span>Delete</span>
         </button>
@@ -270,7 +281,6 @@
       gsap.from('.v-card', {
         duration: 0.6,
         opacity: 0,
-        y: 30,
         stagger: 0.08,
         ease: 'power3.out',
         delay: 0.15

@@ -1,0 +1,233 @@
+{% extends 'service/base.html' %}
+{% load static %}
+
+{% block title %}Admin Profile | VelisCore{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'service/css/profile.css' %}">
+<link rel="stylesheet" href="{% static 'service/css/dashboard.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="profile-page fade-in">
+    <section class="profile-hero-card">
+        <div class="profile-hero-glow"></div>
+        <div class="profile-hero-inner">
+            <div class="profile-avatar-shell">
+                <div class="profile-avatar-ring"></div>
+                {% if user.profile_image %}
+                    <img src="{{ user.profile_image.url }}" alt="Avatar" class="profile-avatar-image" id="profileAvatarPreview">
+                {% else %}
+                    <div class="profile-avatar-fallback" id="profileAvatarFallback">
+                        <i class="fas fa-user-shield"></i>
+                    </div>
+                    <img src="" alt="Avatar" class="profile-avatar-image d-none" id="profileAvatarPreview">
+                {% endif %}
+            </div>
+
+            <div class="profile-hero-copy">
+                <div class="profile-eyebrow">Admin Profile</div>
+                <h1 class="profile-name">{{ display_name|default:user.username }}</h1>
+                <div class="profile-badges">
+                    <span class="profile-role-badge">System Admin</span>
+                    {% if user.is_active %}
+                        <span class="profile-status-badge is-active">Active</span>
+                    {% endif %}
+                </div>
+                <p class="profile-subtitle">{{ user.email|default:"No email configured" }}</p>
+                <div class="profile-hero-chip-grid">
+                    <div class="profile-hero-chip">
+                        <span class="profile-hero-chip-label">Admin ID</span>
+                        <strong>#ADM-{{ user.id|stringformat:"05d" }}</strong>
+                    </div>
+                    <div class="profile-hero-chip">
+                        <span class="profile-hero-chip-label">Unread Alerts</span>
+                        <strong>{{ unread_alerts }}</strong>
+                    </div>
+                    <div class="profile-hero-chip">
+                        <span class="profile-hero-chip-label">Member Since</span>
+                        <strong>{{ user.date_joined|date:"M Y" }}</strong>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="profile-stats-grid dashboard-stats-grid">
+        <div class="profile-stat-card dashboard-stat-card">
+            <div class="dashboard-stat-icon blue"><i class="fas fa-users"></i></div>
+            <div class="profile-stat-copy">
+                <div class="dashboard-stat-label">Customers</div>
+                <div class="dashboard-stat-value js-counter" data-count="{{ total_customers }}">0</div>
+            </div>
+        </div>
+        <div class="profile-stat-card dashboard-stat-card">
+            <div class="dashboard-stat-icon cyan"><i class="fas fa-car-side"></i></div>
+            <div class="profile-stat-copy">
+                <div class="dashboard-stat-label">Vehicles</div>
+                <div class="dashboard-stat-value js-counter" data-count="{{ total_vehicles }}">0</div>
+            </div>
+        </div>
+        <div class="profile-stat-card dashboard-stat-card">
+            <div class="dashboard-stat-icon green"><i class="fas fa-calendar-check"></i></div>
+            <div class="profile-stat-copy">
+                <div class="dashboard-stat-label">Bookings</div>
+                <div class="dashboard-stat-value js-counter" data-count="{{ total_bookings }}">0</div>
+            </div>
+        </div>
+        <div class="profile-stat-card dashboard-stat-card">
+            <div class="dashboard-stat-icon amber"><i class="fas fa-indian-rupee-sign"></i></div>
+            <div class="profile-stat-copy">
+                <div class="dashboard-stat-label">Revenue</div>
+                <div class="dashboard-stat-value js-counter" data-count="{{ total_revenue|floatformat:2 }}" data-prefix="&#8377;">0</div>
+            </div>
+        </div>
+    </section>
+
+    <section class="profile-content-grid">
+        <div class="profile-panel profile-form-panel">
+            <div class="profile-panel-header">
+                <div>
+                    <h2>Admin Information</h2>
+                    <p>Keep your administrator details current.</p>
+                </div>
+            </div>
+
+            <form method="post" enctype="multipart/form-data" class="profile-form">
+                {% csrf_token %}
+
+                {% if form.non_field_errors %}
+                    <div class="profile-alert">
+                        <i class="fas fa-triangle-exclamation"></i>
+                        <span>{{ form.non_field_errors.0 }}</span>
+                    </div>
+                {% endif %}
+
+                <div class="profile-fields-grid">
+                    <div class="profile-field-group">
+                        <label class="profile-field-label" for="{{ form.full_name.id_for_label }}">Full Name</label>
+                        {{ form.full_name }}
+                    </div>
+                    <div class="profile-field-group">
+                        <label class="profile-field-label" for="{{ form.email.id_for_label }}">Email Address</label>
+                        {{ form.email }}
+                    </div>
+                    <div class="profile-field-group">
+                        <label class="profile-field-label" for="{{ form.phone.id_for_label }}">Phone Number</label>
+                        {{ form.phone }}
+                    </div>
+                    <div class="profile-upload-wrap">
+                        <label class="profile-upload-label">Profile Photo</label>
+                        <div class="profile-photo-preview">
+                            {% if user.profile_image %}
+                                <img src="{{ user.profile_image.url }}" alt="Profile photo preview" class="profile-photo-avatar" id="profileUploadPreview" data-profile-preview="uploader">
+                            {% else %}
+                                <div class="profile-photo-avatar profile-photo-avatar-fallback" id="profileUploadFallback" data-profile-fallback="uploader">
+                                    <i class="fas fa-user-shield"></i>
+                                </div>
+                                <img src="" alt="Profile photo preview" class="profile-photo-avatar d-none" id="profileUploadPreview" data-profile-preview="uploader">
+                            {% endif %}
+                        </div>
+                        <div class="profile-dropzone" id="profileDropzone">
+                            <input
+                                type="file"
+                                name="{{ form.profile_image.html_name }}"
+                                id="{{ form.profile_image.id_for_label }}"
+                                accept="image/png,image/jpeg,image/jpg,image/webp"
+                            >
+                            <div class="profile-dropzone-inner">
+                                <div class="profile-dropzone-icon">
+                                    <i class="fas fa-camera"></i>
+                                </div>
+                                <div class="profile-dropzone-copy">
+                                    <div class="profile-dropzone-title">Drag image here or Browse</div>
+                                    <div class="profile-dropzone-subtitle" id="selectedFileName">
+                                        {% if user.profile_image %}{{ user.profile_image.name|cut:"profile_images/" }}{% else %}PNG, JPG or WEBP up to 5 MB{% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% if form.profile_image.errors %}
+                            <div class="profile-field-error">{{ form.profile_image.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="profile-actions">
+                    <button type="submit" class="btn btn-premium profile-save-btn">
+                        <span class="btn-label">Save Profile</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <aside class="profile-panel profile-summary-panel">
+            <div class="profile-panel-header">
+                <div>
+                    <h2>Quick Links</h2>
+                    <p>Move straight to the management area you need.</p>
+                </div>
+            </div>
+
+            <div class="profile-summary-list">
+                <div class="profile-summary-row">
+                    <span class="profile-summary-label">Unread alerts</span>
+                    <span class="profile-summary-value">{{ unread_alerts }}</span>
+                </div>
+                <div class="profile-summary-row">
+                    <span class="profile-summary-label">Customers</span>
+                    <span class="profile-summary-value">{{ total_customers }}</span>
+                </div>
+                <div class="profile-summary-row">
+                    <span class="profile-summary-label">Bookings</span>
+                    <span class="profile-summary-value">{{ total_bookings }}</span>
+                </div>
+                <div class="profile-summary-row">
+                    <span class="profile-summary-label">Joined</span>
+                    <span class="profile-summary-value">{{ user.date_joined|date:"M d, Y" }}</span>
+                </div>
+            </div>
+
+            <div class="profile-summary-cta d-grid gap-2">
+                <a href="{% url 'admin_dashboard' %}" class="btn btn-premium">Open Dashboard</a>
+                <a href="{% url 'admin_users' %}" class="btn btn-outline-premium">Manage Customers</a>
+                <a href="{% url 'admin_vehicles' %}" class="btn btn-outline-premium">Manage Vehicles</a>
+                <a href="{% url 'admin_bookings' %}" class="btn btn-outline-premium">Manage Bookings</a>
+                <a href="{% url 'admin_payments' %}" class="btn btn-outline-premium">Manage Payments</a>
+            </div>
+
+            <div class="mt-4">
+                <div class="profile-panel-header mb-3">
+                    <div>
+                        <h2>Recent Alerts</h2>
+                        <p>Latest admin notifications.</p>
+                    </div>
+                </div>
+                <div class="notifications-list" style="max-height: 280px;">
+                    {% if recent_notifications %}
+                        {% for notification in recent_notifications %}
+                            <div class="notification-item {% if not notification.is_read %}unread{% endif %} {% if notification.notification_type == 'success' %}success{% elif notification.notification_type == 'warning' %}warning{% elif notification.notification_type == 'error' %}error{% else %}info{% endif %}">
+                                <div class="notification-icon {% if notification.notification_type == 'success' %}success{% elif notification.notification_type == 'warning' %}warning{% elif notification.notification_type == 'error' %}error{% else %}info{% endif %}">
+                                    <i class="fas fa-bell"></i>
+                                </div>
+                                <div class="notification-body">
+                                    <div class="notification-head">
+                                        <h6 class="notification-title {% if not notification.is_read %}is-unread{% endif %}">{{ notification.title }}</h6>
+                                        <span class="notification-time">{{ notification.created_at|timesince }} ago</span>
+                                    </div>
+                                    <p class="notification-description">{{ notification.message }}</p>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="notification-preview-empty">
+                            <i class="fas fa-bell-slash"></i>
+                            <span>No admin alerts yet.</span>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </aside>
+    </section>
+</div>
+{% endblock %}

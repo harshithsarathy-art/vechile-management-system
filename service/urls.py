@@ -36,6 +36,7 @@ urlpatterns = [
 
     # Admin
     path('admin-panel/', views.admin_dashboard, name='admin_dashboard'),
+    path('admin-panel/profile/', views.admin_profile, name='admin_profile'),
     path('admin-panel/bookings/', views.admin_bookings, name='admin_bookings'),
     path('admin-panel/users/', views.admin_users, name='admin_users'),
     path('admin-panel/users/<int:pk>/', views.admin_user_detail, name='admin_user_detail'),

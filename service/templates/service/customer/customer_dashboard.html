@@ -1,4 +1,4 @@
-{% extends 'service/base.html' %}
+﻿{% extends 'service/base.html' %}
 {% load static %}
 
 {% block title %}Customer Dashboard | VelisCore{% endblock %}
@@ -13,89 +13,51 @@
   <!-- ============================================================ -->
   <!-- HEADER SECTION                                               -->
   <!-- ============================================================ -->
-  <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3">
-    <div>
-      <h2 class="fw-bold mb-1 text-white">Welcome back, {{ request.user.full_name|default:request.user.username }}!</h2>
-      <p class="text-silver mb-0" style="opacity: 0.8;">Here's what's happening with your vehicles today.</p>
-    </div>
-    <div class="d-flex gap-2.5">
-      <a href="{% url 'add_vehicle' %}" class="btn btn-outline-premium py-2 px-3.5 d-flex align-items-center gap-2">
-        <i class="fas fa-plus"></i>
-        <span>Add Vehicle</span>
-      </a>
-      <a href="{% url 'book_service' %}" class="btn btn-premium btn-premium-cyan py-2 px-3.5 d-flex align-items-center gap-2">
-        <i class="fas fa-tools"></i>
-        <span>New Booking</span>
-      </a>
-    </div>
-  </div>
+  <section class="dashboard-hero-card stagger-0">
+    <div class="dashboard-hero-glow" aria-hidden="true"></div>
+    <div class="dashboard-hero-content">
+      <div class="dashboard-hero-copy">
+        <div class="dashboard-hero-eyebrow">VelisCore Dashboard</div>
+        <h2 class="dashboard-hero-title">Welcome Back, {{ display_name|default:request.user.username }}</h2>
+        <p class="dashboard-hero-subtitle">A premium view of your garage, bookings, and service activity.</p>
 
-  <!-- ============================================================ -->
-  <!-- ROW 1: KPI CARDS                                             -->
-  <!-- ============================================================ -->
-  <div class="row g-4">
-    <!-- Card 1: Total Vehicles -->
-    <div class="col-sm-6 col-xl-3 stagger-1">
-      <div class="kpi-card h-100 d-flex align-items-center gap-3">
-        <div class="kpi-icon-wrapper">
-          <i class="fas fa-car"></i>
-        </div>
-        <div>
-          <h6 class="text-silver mb-1 text-uppercase small" style="letter-spacing: 0.5px; opacity: 0.7;">Total Vehicles</h6>
-          <h3 class="fw-bold text-white mb-0">{{ vehicles_count }}</h3>
-          <span class="text-silver small" style="font-size: 0.75rem; opacity: 0.55;">Registered vehicles</span>
+        <div class="dashboard-chip-grid dashboard-chip-grid-compact">
+          <div class="dashboard-chip dashboard-chip--compact">
+            <span class="dashboard-chip-icon"><i class="fas fa-id-card"></i></span>
+            <div>
+              <div class="dashboard-chip-value">#CUST-{{ request.user.id|stringformat:"05d" }}</div>
+              <div class="dashboard-chip-label">Customer ID</div>
+            </div>
+          </div>
+          <div class="dashboard-chip dashboard-chip--compact">
+            <span class="dashboard-chip-icon"><i class="fas fa-calendar-days"></i></span>
+            <div>
+              <div class="dashboard-chip-value">{{ request.user.date_joined|date:"M Y" }}</div>
+              <div class="dashboard-chip-label">Member Since</div>
+            </div>
+          </div>
+          <div class="dashboard-chip dashboard-chip--compact">
+            <span class="dashboard-chip-icon"><i class="fas fa-car"></i></span>
+            <div>
+              <div class="dashboard-chip-value">{{ vehicles_count }}</div>
+              <div class="dashboard-chip-label">Total Vehicles</div>
+            </div>
+          </div>
         </div>
       </div>
-    </div>
 
-    <!-- Card 2: Active Services -->
-    <div class="col-sm-6 col-xl-3 stagger-2">
-      <div class="kpi-card h-100 d-flex align-items-center gap-3">
-        <div class="kpi-icon-wrapper" style="background: rgba(245, 158, 11, 0.12); color: var(--warning); border-color: rgba(245, 158, 11, 0.2);">
-          <i class="fas fa-tools text-warning"></i>
-        </div>
-        <div>
-          <h6 class="text-silver mb-1 text-uppercase small" style="letter-spacing: 0.5px; opacity: 0.7;">Active Services</h6>
-          <h3 class="fw-bold text-white mb-0">{{ active_bookings_count }}</h3>
-          <span class="text-silver small" style="font-size: 0.75rem; opacity: 0.55;">Currently in progress</span>
-        </div>
+      <div class="dashboard-hero-actions">
+        <a href="{% url 'add_vehicle' %}" class="btn btn-outline-premium dashboard-hero-btn d-flex align-items-center gap-2">
+          <i class="fas fa-plus"></i>
+          <span>Add Vehicle</span>
+        </a>
+        <a href="{% url 'book_service' %}" class="btn btn-premium btn-premium-cyan dashboard-hero-btn d-flex align-items-center gap-2">
+          <i class="fas fa-tools"></i>
+          <span>New Booking</span>
+        </a>
       </div>
     </div>
-
-    <!-- Card 3: Total Spent -->
-    <div class="col-sm-6 col-xl-3 stagger-3">
-      <div class="kpi-card h-100 d-flex align-items-center gap-3">
-        <div class="kpi-icon-wrapper" style="background: rgba(16, 185, 129, 0.12); color: var(--success); border-color: rgba(16, 185, 129, 0.2);">
-          <i class="fas fa-rupee-sign text-success"></i>
-        </div>
-        <div>
-          <h6 class="text-silver mb-1 text-uppercase small" style="letter-spacing: 0.5px; opacity: 0.7;">Total Spent</h6>
-          <h3 class="fw-bold text-white mb-0">₹ {{ total_spent }}</h3>
-          <span class="text-silver small" style="font-size: 0.75rem; opacity: 0.55;">Lifetime spending</span>
-        </div>
-      </div>
-    </div>
-
-    <!-- Card 4: Upcoming Service -->
-    <div class="col-sm-6 col-xl-3 stagger-4">
-      <div class="kpi-card h-100 d-flex align-items-center gap-3">
-        <div class="kpi-icon-wrapper" style="background: rgba(6, 182, 212, 0.12); color: var(--accent-cyan); border-color: rgba(6, 182, 212, 0.2);">
-          <i class="fas fa-calendar text-cyan"></i>
-        </div>
-        <div>
-          <h6 class="text-silver mb-1 text-uppercase small" style="letter-spacing: 0.5px; opacity: 0.7;">Upcoming Service</h6>
-          <h3 class="fw-bold text-white mb-0" style="font-size: 1.1rem; line-height: 1.3;">
-            {% if upcoming_booking %}
-              {{ upcoming_booking.scheduled_date|date:"d M Y" }}
-            {% else %}
-              No upcoming
-            {% endif %}
-          </h3>
-          <span class="text-silver small" style="font-size: 0.75rem; opacity: 0.55;">Next scheduled</span>
-        </div>
-      </div>
-    </div>
-  </div>
+  </section>
 
   <!-- ============================================================ -->
   <!-- ROW 2: RECENT BOOKINGS + NOTIFICATIONS                       -->
@@ -111,44 +73,66 @@
             <i class="fas fa-chevron-right" style="font-size: 0.75rem;"></i>
           </a>
         </div>
-        
+
         {% if recent_bookings %}
-        {% comment %}Premium Recent Bookings as card grid {% endcomment %}
-<div class="row g-3" id="recent-bookings-cards">
-  {% for booking in recent_bookings %}
-  <div class="col-12 col-sm-6 col-lg-4">
-    <div class="recent-card glass">
-      <div class="card-header d-flex justify-content-between align-items-start">
-        <div>
-          <h6 class="mb-0 text-white fw-bold">{{ booking.vehicle.brand }} {{ booking.vehicle.model }}</h6>
-          <small class="text-silver">{{ booking.vehicle.vehicle_number }}</small>
+        <div class="recent-bookings-list" id="recent-bookings-cards">
+          {% for booking in recent_bookings %}
+          <article class="recent-booking-row-card status-{{ booking.status|lower }}">
+            <div class="recent-booking-row-left">
+              <div class="recent-booking-thumb-wrap">
+                {% if booking.vehicle.image %}
+                  <img src="{{ booking.vehicle.image.url }}" alt="{{ booking.vehicle.brand }} {{ booking.vehicle.model }}" class="recent-booking-thumb">
+                {% else %}
+                  <div class="recent-booking-thumb recent-booking-thumb-fallback">
+                    <i class="fas fa-car-side"></i>
+                  </div>
+                {% endif %}
+              </div>
+
+              <div class="recent-booking-identity">
+                <h6 class="recent-booking-title" title="{{ booking.vehicle.brand }} {{ booking.vehicle.model }}">{{ booking.vehicle.brand }} {{ booking.vehicle.model }}</h6>
+                <div class="recent-booking-reg">#{{ booking.id }} · {{ booking.vehicle.vehicle_number }}</div>
+              </div>
+            </div>
+
+            <div class="recent-booking-row-center">
+              <div class="recent-booking-meta">
+                <span class="recent-booking-label">Service</span>
+                <span class="recent-booking-value">{{ booking.service_type.name|default:"N/A" }}</span>
+              </div>
+              <div class="recent-booking-meta">
+                <span class="recent-booking-label">Date</span>
+                <span class="recent-booking-value">{{ booking.scheduled_date|date:"d M Y" }}</span>
+              </div>
+            </div>
+
+            <div class="recent-booking-row-right">
+              <div class="recent-booking-price">
+                <span class="recent-booking-label">Amount</span>
+                <span class="recent-booking-amount">₹{{ booking.cost|floatformat:2 }}</span>
+              </div>
+
+              <div class="recent-booking-right-actions">
+                <span class="badge status-badge status-{{ booking.status|lower }} recent-booking-status">{{ booking.get_status_display }}</span>
+                {% if booking.payment_status == 'unpaid' and booking.status != 'cancelled' %}
+                  <a href="{% url 'payment' booking.id %}" class="btn btn-sm btn-premium btn-outline-warning recent-booking-action">Pay Now</a>
+                {% elif booking.status == 'confirmed' or booking.status == 'approved' or booking.status == 'in_progress' %}
+                  <a href="{% url 'tracker_view' booking.id %}" class="btn btn-sm btn-premium btn-outline-primary recent-booking-action">Track</a>
+                {% else %}
+                  <a href="{% url 'invoice_view' booking.id %}" class="btn btn-sm btn-premium btn-outline-success recent-booking-action">Invoice</a>
+                {% endif %}
+              </div>
+            </div>
+          </article>
+          {% empty %}
+            <div class="recent-bookings-empty text-center py-5">
+              <i class="fas fa-clipboard-list mb-3" style="font-size: 3.5rem; color: rgba(255,255,255,0.15);"></i>
+              <h5 class="text-white fw-semibold">No recent bookings found</h5>
+              <p class="small text-silver mb-3" style="opacity:0.7;">Time for a maintenance check?</p>
+              <a href="{% url 'book_service' %}" class="btn btn-outline-premium py-2 px-4 rounded-3" style="font-size:0.85rem;">Book Service</a>
+            </div>
+          {% endfor %}
         </div>
-        <span class="badge status-badge status-{{ booking.status|lower }}">{{ booking.get_status_display }}</span>
-      </div>
-      <div class="card-body pt-2">
-        <p class="mb-1"><strong class="text-cyan">Service:</strong> {{ booking.service_type.name|default:"N/A" }}</p>
-        <p class="mb-1"><strong class="text-cyan">Date:</strong> {{ booking.scheduled_date|date:"d M Y" }}</p>
-        <p class="mb-1"><strong class="text-cyan">Amount:</strong> <span class="text-success">₹{{ booking.cost|floatformat:2 }}</span></p>
-      </div>
-      <div class="card-footer d-flex gap-2 justify-content-between">
-        {% if booking.payment_status == 'unpaid' and booking.status != 'cancelled' %}
-          <a href="{% url 'payment' booking.id %}" class="btn btn-sm btn-premium btn-outline-warning flex-grow-1">Pay Now</a>
-        {% else %}
-          <a href="{% url 'invoice_view' booking.id %}" class="btn btn-sm btn-premium btn-outline-success flex-grow-1">Invoice</a>
-        {% endif %}
-        <a href="{% url 'tracker_view' booking.id %}" class="btn btn-sm btn-premium btn-outline-primary flex-grow-1">Track</a>
-      </div>
-    </div>
-  </div>
-  {% empty %}
-    <div class="col-12 text-center py-5">
-      <i class="fas fa-clipboard-list mb-3" style="font-size: 3.5rem; color: rgba(255,255,255,0.15);"></i>
-      <h5 class="text-white fw-semibold">No recent bookings found</h5>
-      <p class="small text-silver mb-3" style="opacity:0.7;">Time for a maintenance check?</p>
-      <a href="{% url 'book_service' %}" class="btn btn-outline-premium py-2 px-4 rounded-3" style="font-size:0.85rem;">Book Service</a>
-    </div>
-  {% endfor %}
-</div>
         {% else %}
         <div class="text-center text-silver py-5">
           <i class="fas fa-clipboard-list mb-3" style="font-size: 3.5rem; color: rgba(255,255,255,0.15);"></i>
@@ -159,7 +143,6 @@
         {% endif %}
       </div>
     </div>
-
     <!-- Right column: Notifications Widget -->
     <div class="col-lg-4 stagger-6">
       <div class="dashboard-glass-panel h-100">
@@ -167,8 +150,8 @@
         
         <div class="notifications-list">
           {% if notifications %}
-            {% for n in notifications %}
-              <div class="notification-item {% if not n.is_read %}unread{% endif %}">
+              {% for n in notifications %}
+              <div class="notification-item {% if not n.is_read %}unread{% endif %} {% if n.notification_type == 'success' %}success{% elif n.notification_type == 'warning' %}warning{% elif n.notification_type == 'error' %}critical{% else %}info{% endif %}">
                 <div class="notification-icon {{ n.notification_type|default:'info' }}">
                   {% if n.notification_type == 'success' %}
                     <i class="fas fa-check-circle"></i>
@@ -180,12 +163,17 @@
                     <i class="fas fa-info-circle"></i>
                   {% endif %}
                 </div>
-                <div class="flex-grow-1">
-                  <div class="d-flex justify-content-between align-items-baseline mb-1">
-                    <h6 class="text-white fw-semibold mb-0" style="font-size: 0.9rem;">{{ n.title }}</h6>
-                    <span class="small text-silver" style="font-size: 0.7rem; opacity: 0.5;">{{ n.created_at|timesince }} ago</span>
+                <div class="notification-body">
+                  <div class="notification-head">
+                    <div class="notification-title-wrap">
+                      {% if not n.is_read %}
+                        <span class="notification-dot" aria-hidden="true"></span>
+                      {% endif %}
+                      <h6 class="notification-title {% if not n.is_read %}is-unread{% endif %}">{{ n.title }}</h6>
+                    </div>
+                    <span class="notification-time">{{ n.created_at|timesince }} ago</span>
                   </div>
-                  <p class="small text-silver mb-0" style="font-size: 0.8rem; opacity: 0.8; line-height: 1.4;">{{ n.message }}</p>
+                  <p class="notification-description">{{ n.message }}</p>
                 </div>
               </div>
             {% endfor %}
@@ -202,11 +190,11 @@
   </div>
 
   <!-- ============================================================ -->
-  <!-- ROW 3: MY GARAGE + QUICK ACTIONS                             -->
+  <!-- ROW 3: MY GARAGE                                            -->
   <!-- ============================================================ -->
   <div class="row g-4">
     <!-- Left Column: My Garage (All Vehicles) -->
-    <div class="col-lg-8 stagger-7">
+    <div class="col-12 stagger-7">
       <div class="dashboard-glass-panel">
         <h4 class="mb-4 text-white fw-bold">My Garage</h4>
         
@@ -285,40 +273,6 @@
         {% endif %}
       </div>
     </div>
-
-    <!-- Right Column: Quick Actions Grid -->
-    <div class="col-lg-4 stagger-8">
-      <div class="dashboard-glass-panel h-100">
-        <h4 class="mb-4 text-white fw-bold">Quick Actions</h4>
-        
-        <div class="action-grid">
-          <a href="{% url 'add_vehicle' %}" class="action-card text-decoration-none">
-            <i class="fas fa-plus-circle"></i>
-            <span>Add Vehicle</span>
-          </a>
-          <a href="{% url 'book_service' %}" class="action-card text-decoration-none">
-            <i class="fas fa-calendar-plus"></i>
-            <span>Book Service</span>
-          </a>
-          <a href="{% url 'service_history' %}" class="action-card text-decoration-none">
-            <i class="fas fa-history"></i>
-            <span>History</span>
-          </a>
-          <a href="{% url 'service_history' %}" class="action-card text-decoration-none">
-            <i class="fas fa-credit-card"></i>
-            <span>Payments</span>
-          </a>
-          <a href="{% url 'profile' %}" class="action-card text-decoration-none">
-            <i class="fas fa-user-cog"></i>
-            <span>Profile</span>
-          </a>
-          <a href="{% url 'notifications' %}" class="action-card text-decoration-none">
-            <i class="fas fa-bell"></i>
-            <span>Alerts</span>
-          </a>
-        </div>
-      </div>
-    </div>
   </div>
 
   <!-- ============================================================ -->
@@ -326,7 +280,7 @@
   <!-- ============================================================ -->
   <div class="row g-4">
     <!-- Left Column: Upcoming Timeline -->
-    <div class="col-lg-6 stagger-9">
+    <div class="col-lg-12 stagger-9">
       <div class="dashboard-glass-panel h-100">
         <h4 class="mb-4 text-white fw-bold">Upcoming Activities</h4>
         
@@ -356,42 +310,6 @@
       </div>
     </div>
 
-    <!-- Right Column: Payment & Ledger Summary -->
-    <div class="col-lg-6 stagger-10">
-      <div class="dashboard-glass-panel h-100">
-        <h4 class="mb-4 text-white fw-bold">Financial Summary</h4>
-        
-        <div class="stats-mini-grid">
-          <!-- Stat Card 1 -->
-          <div class="stat-mini-card">
-            <i class="fas fa-check-circle text-success fs-3 mb-2"></i>
-            <h6 class="text-silver small text-uppercase mb-1" style="font-size: 0.7rem; opacity: 0.7;">Total Settled</h6>
-            <h4 class="text-white fw-bold mb-0">₹ {{ total_spent }}</h4>
-          </div>
-
-          <!-- Stat Card 2 -->
-          <div class="stat-mini-card">
-            <i class="fas fa-hourglass-half text-warning fs-3 mb-2"></i>
-            <h6 class="text-silver small text-uppercase mb-1" style="font-size: 0.7rem; opacity: 0.7;">Pending Payments</h6>
-            <h4 class="text-white fw-bold mb-0">{{ pending_payments_count }}</h4>
-          </div>
-
-          <!-- Stat Card 3 -->
-          <div class="stat-mini-card">
-            <i class="fas fa-file-invoice-dollar text-cyan fs-3 mb-2" style="color: var(--accent-cyan);"></i>
-            <h6 class="text-silver small text-uppercase mb-1" style="font-size: 0.7rem; opacity: 0.7;">Invoices Generated</h6>
-            <h4 class="text-white fw-bold mb-0">{{ invoices_count }}</h4>
-          </div>
-
-          <!-- Stat Card 4 -->
-          <div class="stat-mini-card">
-            <i class="fas fa-award text-purple fs-3 mb-2" style="color: #a855f7;"></i>
-            <h6 class="text-silver small text-uppercase mb-1" style="font-size: 0.7rem; opacity: 0.7;">Completed Services</h6>
-            <h4 class="text-white fw-bold mb-0">{{ total_completed }}</h4>
-          </div>
-        </div>
-      </div>
-    </div>
   </div>
 
   <!-- ============================================================ -->
@@ -400,17 +318,42 @@
   <div class="row g-4 stagger-11">
     <div class="col-12">
       <div class="dashboard-glass-panel">
-        <h4 class="mb-4 text-white fw-bold">Spending Analytics</h4>
+        <div class="analytics-header">
+          <div>
+            <h4 class="mb-1 text-white fw-bold">Spending Analytics</h4>
+            <p class="analytics-subtitle mb-0">A monthly view of what you have invested in vehicle care.</p>
+          </div>
+        </div>
+
+        <div class="analytics-summary-grid">
+          <div class="analytics-stat-card">
+            <div class="analytics-stat-icon"><i class="fas fa-wallet"></i></div>
+            <div class="analytics-stat-value" id="analyticsTotalSpent">₹{{ total_spent|floatformat:2 }}</div>
+            <div class="analytics-stat-label">Total Spent</div>
+          </div>
+          <div class="analytics-stat-card">
+            <div class="analytics-stat-icon"><i class="fas fa-receipt"></i></div>
+            <div class="analytics-stat-value" id="analyticsAverageCost">₹0.00</div>
+            <div class="analytics-stat-label">Average Service Cost</div>
+          </div>
+          <div class="analytics-stat-card">
+            <div class="analytics-stat-icon"><i class="fas fa-arrow-trend-up"></i></div>
+            <div class="analytics-stat-value" id="analyticsHighestCost">₹0.00</div>
+            <div class="analytics-stat-label">Highest Service Cost</div>
+          </div>
+        </div>
         
         {% if has_spending %}
-        <div style="position: relative; height: 300px; width: 100%;">
+        <div class="analytics-chart-shell">
           <canvas id="spendingChart"></canvas>
         </div>
         {% else %}
-        <div class="empty-analytics">
+        <div class="analytics-chart-shell empty">
+          <div class="empty-analytics">
           <i class="fas fa-chart-line mb-3" style="font-size: 3rem; color: rgba(255,255,255,0.12);"></i>
           <h5 class="text-white fw-semibold">No analytical data available</h5>
           <p class="small text-silver text-center mb-0" style="opacity: 0.7;">Complete your first service payment ledger to track and visualize monthly expenditures.</p>
+          </div>
         </div>
         {% endif %}
       </div>
@@ -442,7 +385,7 @@
         ease: 'power3.out',
         delay: 0.2
       });
-      gsap.from('.stagger-7, .stagger-8, .stagger-9, .stagger-10, .stagger-11', {
+      gsap.from('.stagger-7, .stagger-9, .stagger-10, .stagger-11', {
         duration: 1.0,
         opacity: 0,
         y: 30,
@@ -455,6 +398,7 @@
     // 2. Spending Analytics Chart.js setup
     {% if has_spending %}
     const ctx = document.getElementById('spendingChart').getContext('2d');
+    const spendingData = {{ chart_data|safe }};
     
     // Create an elegant blue-cyan neon gradient
     const gradient = ctx.createLinearGradient(0, 0, 0, 300);
@@ -462,55 +406,87 @@
     gradient.addColorStop(0.5, 'rgba(0, 102, 255, 0.15)');
     gradient.addColorStop(1, 'rgba(0, 102, 255, 0.0)');
 
+    const pointGlow = {
+      id: 'pointGlow',
+      afterDatasetsDraw(chart) {
+        const { ctx } = chart;
+        ctx.save();
+        chart.getDatasetMeta(0).data.forEach((point) => {
+          ctx.beginPath();
+          ctx.fillStyle = 'rgba(0, 242, 254, 0.08)';
+          ctx.arc(point.x, point.y, 12, 0, Math.PI * 2);
+          ctx.fill();
+        });
+        ctx.restore();
+      }
+    };
+
+    const chartCurrency = (value) => new Intl.NumberFormat('en-IN', {
+      style: 'currency',
+      currency: 'INR',
+      maximumFractionDigits: 0
+    }).format(value);
+
     new Chart(ctx, {
       type: 'line',
       data: {
         labels: {{ chart_labels|safe }},
         datasets: [{
           label: 'Expenditure (₹)',
-          data: {{ chart_data|safe }},
+          data: spendingData,
           backgroundColor: gradient,
           borderColor: '#0066ff',
-          borderWidth: 3,
+          borderWidth: 3.5,
           pointBackgroundColor: '#00f2fe',
-          pointBorderColor: '#0066ff',
+          pointBorderColor: '#ffffff',
           pointBorderWidth: 2,
-          pointRadius: 6,
-          pointHoverRadius: 8,
+          pointRadius: 5,
+          pointHoverRadius: 9,
+          pointHoverBorderWidth: 2,
+          pointHoverBackgroundColor: '#00f2fe',
+          pointHoverBorderColor: '#ffffff',
           fill: true,
-          tension: 0.45
+          tension: 0.5,
+          cubicInterpolationMode: 'monotone'
         }]
       },
       options: {
         responsive: true,
         maintainAspectRatio: false,
+        interaction: {
+          mode: 'index',
+          intersect: false
+        },
         plugins: {
           legend: {
             display: false
           },
           tooltip: {
-            backgroundColor: '#0c1430',
-            titleColor: '#fff',
-            bodyColor: '#00f2fe',
-            borderColor: 'rgba(0, 102, 255, 0.25)',
+            backgroundColor: 'rgba(8, 14, 32, 0.96)',
+            titleColor: '#ffffff',
+            bodyColor: '#8bdcff',
+            borderColor: 'rgba(0, 150, 255, 0.24)',
             borderWidth: 1,
-            padding: 12,
+            padding: 14,
+            cornerRadius: 14,
             displayColors: false,
             callbacks: {
               label: function(context) {
-                return 'Spent: ₹' + context.raw;
+                return 'Spent: ' + chartCurrency(context.raw);
               }
             }
           }
         },
         scales: {
           x: {
+            offset: true,
             grid: {
-              color: 'rgba(255, 255, 255, 0.04)',
+              color: 'rgba(255, 255, 255, 0.06)',
+              lineWidth: 1,
               drawBorder: false
             },
             ticks: {
-              color: '#c0c7d1',
+              color: 'rgba(255, 255, 255, 0.72)',
               font: {
                 family: 'Inter',
                 size: 11
@@ -519,11 +495,12 @@
           },
           y: {
             grid: {
-              color: 'rgba(255, 255, 255, 0.04)',
+              color: 'rgba(255, 255, 255, 0.06)',
+              borderDash: [4, 6],
               drawBorder: false
             },
             ticks: {
-              color: '#c0c7d1',
+              color: 'rgba(255, 255, 255, 0.72)',
               font: {
                 family: 'Inter',
                 size: 11
@@ -534,9 +511,24 @@
             }
           }
         }
-      }
+      },
+      plugins: [pointGlow]
     });
+
+    const avgSpentEl = document.getElementById('analyticsAverageCost');
+    const highestSpentEl = document.getElementById('analyticsHighestCost');
+
+    if (Array.isArray(spendingData) && spendingData.length) {
+      const numericValues = spendingData.map((value) => Number(value) || 0);
+      const totalSpent = numericValues.reduce((sum, value) => sum + value, 0);
+      const averageSpent = totalSpent / numericValues.length;
+      const highestSpent = Math.max(...numericValues);
+
+      if (avgSpentEl) avgSpentEl.textContent = chartCurrency(averageSpent);
+      if (highestSpentEl) highestSpentEl.textContent = chartCurrency(highestSpent);
+    }
     {% endif %}
   });
 </script>
 {% endblock %}
+

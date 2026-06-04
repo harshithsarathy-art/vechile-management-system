@@ -3,55 +3,263 @@
 
 {% block title %}My Profile | VelisCore{% endblock %}
 
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'service/css/profile.css' %}?v=1.0">
+{% endblock %}
+
 {% block content %}
-<div class="row justify-content-center py-4 fade-in">
-    <div class="col-lg-8">
-        <h2 class="fw-bold mb-4">Profile Settings</h2>
-        
-        <div class="glass-panel text-center mb-4">
-            <div class="position-relative d-inline-block mb-3">
+<div class="profile-page fade-in">
+    <section class="profile-hero-card">
+        <div class="profile-hero-glow"></div>
+        <div class="profile-hero-inner">
+            <div class="profile-avatar-shell">
+                <div class="profile-avatar-ring"></div>
                 {% if user.profile_image %}
-                    <img src="{{ user.profile_image.url }}" alt="Avatar" class="rounded-circle border border-2 border-accent" width="120" height="120" style="object-fit: cover;">
+                    <img src="{{ user.profile_image.url }}" alt="Avatar" class="profile-avatar-image" id="profileAvatarPreview">
                 {% else %}
-                    <div class="rounded-circle bg-dark border border-2 border-accent d-flex justify-content-center align-items-center" style="width: 120px; height: 120px;">
-                        <i class="fas fa-user text-silver" style="font-size: 3rem;"></i>
+                    <div class="profile-avatar-fallback" id="profileAvatarFallback">
+                        <i class="fas fa-user"></i>
                     </div>
+                    <img src="" alt="Avatar" class="profile-avatar-image d-none" id="profileAvatarPreview">
                 {% endif %}
             </div>
-            <h4 class="text-white">{{ user.full_name|default:user.username }}</h4>
-            <p class="text-silver mb-0">{{ user.role|title }}</p>
-        </div>
 
-        <div class="glass-panel">
-            <form method="post" enctype="multipart/form-data">
-                {% csrf_token %}
-                
-                <h5 class="text-accent mb-4 border-bottom border-secondary pb-2">Personal Information</h5>
-                
-                <div class="row g-4 mb-4">
-                    <div class="col-md-6">
-                        <label class="form-label text-silver small">Full Name</label>
-                        {{ form.full_name }}
+            <div class="profile-hero-copy">
+                <div class="profile-eyebrow">Profile Overview</div>
+                <h1 class="profile-name">{{ display_name|default:user.username }}</h1>
+                <div class="profile-badges">
+                    <span class="profile-role-badge">{{ user.role|title }}</span>
+                    {% if user.is_active %}
+                        <span class="profile-status-badge is-active">Active</span>
+                    {% endif %}
+                </div>
+                <p class="profile-subtitle">{{ user.email|default:"No email configured" }}</p>
+                <div class="profile-hero-chip-grid">
+                    <div class="profile-hero-chip">
+                        <span class="profile-hero-chip-label">Customer ID</span>
+                        <strong>#CUST-{{ user.id|stringformat:"05d" }}</strong>
                     </div>
-                    <div class="col-md-6">
-                        <label class="form-label text-silver small">Email Address</label>
-                        {{ form.email }}
+                    <div class="profile-hero-chip">
+                        <span class="profile-hero-chip-label">Member Since</span>
+                        <strong>{{ user.date_joined|date:"M Y" }}</strong>
                     </div>
-                    <div class="col-md-6">
-                        <label class="form-label text-silver small">Phone Number</label>
-                        {{ form.phone }}
-                    </div>
-                    <div class="col-md-6">
-                        <label class="form-label text-silver small">Update Profile Picture</label>
-                        {{ form.profile_image }}
+                    <div class="profile-hero-chip">
+                        <span class="profile-hero-chip-label">Vehicles</span>
+                        <strong>{{ total_vehicles }}</strong>
                     </div>
                 </div>
-                
-                <div class="text-end">
-                    <button type="submit" class="btn btn-premium px-4">Update Profile</button>
+            </div>
+        </div>
+    </section>
+
+    <section class="profile-stats-grid dashboard-stats-grid">
+        <div class="profile-stat-card dashboard-stat-card">
+            <div class="dashboard-stat-icon blue"><i class="fas fa-car-side"></i></div>
+            <div class="profile-stat-copy">
+                <div class="dashboard-stat-label">Vehicles</div>
+                <div class="dashboard-stat-value js-counter" data-count="{{ total_vehicles }}">0</div>
+            </div>
+        </div>
+        <div class="profile-stat-card dashboard-stat-card">
+            <div class="dashboard-stat-icon cyan"><i class="fas fa-calendar-check"></i></div>
+            <div class="profile-stat-copy">
+                <div class="dashboard-stat-label">Bookings</div>
+                <div class="dashboard-stat-value js-counter" data-count="{{ total_bookings }}">0</div>
+            </div>
+        </div>
+        <div class="profile-stat-card dashboard-stat-card">
+            <div class="dashboard-stat-icon green"><i class="fas fa-circle-check"></i></div>
+            <div class="profile-stat-copy">
+                <div class="dashboard-stat-label">Completed</div>
+                <div class="dashboard-stat-value js-counter" data-count="{{ completed_services }}">0</div>
+            </div>
+        </div>
+        <div class="profile-stat-card dashboard-stat-card">
+            <div class="dashboard-stat-icon amber"><i class="fas fa-wallet"></i></div>
+            <div class="profile-stat-copy">
+                <div class="dashboard-stat-label">Total Spent</div>
+                <div class="dashboard-stat-value js-counter" data-count="{{ total_spent|floatformat:2 }}" data-prefix="₹">0</div>
+            </div>
+        </div>
+    </section>
+
+    <section class="profile-content-grid">
+        <div class="profile-panel profile-form-panel">
+            <div class="profile-panel-header">
+                <div>
+                    <h2>Personal Information</h2>
+                    <p>Update your account details and profile photo.</p>
+                </div>
+            </div>
+
+            <form method="post" enctype="multipart/form-data" id="profileForm" class="profile-form">
+                {% csrf_token %}
+
+                {% if form.non_field_errors %}
+                    <div class="profile-alert">
+                        <i class="fas fa-triangle-exclamation"></i>
+                        <span>{{ form.non_field_errors.0 }}</span>
+                    </div>
+                {% endif %}
+
+                <div class="profile-fields-grid">
+                    <div class="profile-field-group">
+                        <label class="profile-field-label" for="{{ form.full_name.id_for_label }}">Full Name</label>
+                        {{ form.full_name }}
+                    </div>
+                    <div class="profile-field-group">
+                        <label class="profile-field-label" for="{{ form.email.id_for_label }}">Email Address</label>
+                        {{ form.email }}
+                    </div>
+                    <div class="profile-field-group">
+                        <label class="profile-field-label" for="{{ form.phone.id_for_label }}">Phone Number</label>
+                        {{ form.phone }}
+                    </div>
+                    <div class="profile-upload-wrap">
+                        <label class="profile-upload-label">Profile Photo</label>
+                        <div class="profile-photo-preview">
+                            {% if user.profile_image %}
+                                <img src="{{ user.profile_image.url }}" alt="Profile photo preview" class="profile-photo-avatar" id="profileUploadPreview" data-profile-preview="uploader">
+                            {% else %}
+                                <div class="profile-photo-avatar profile-photo-avatar-fallback" id="profileUploadFallback" data-profile-fallback="uploader">
+                                    <i class="fas fa-user"></i>
+                                </div>
+                                <img src="" alt="Profile photo preview" class="profile-photo-avatar d-none" id="profileUploadPreview" data-profile-preview="uploader">
+                            {% endif %}
+                        </div>
+                        <div class="profile-dropzone" id="profileDropzone">
+                            <input
+                                type="file"
+                                name="{{ form.profile_image.html_name }}"
+                                id="{{ form.profile_image.id_for_label }}"
+                                accept="image/png,image/jpeg,image/jpg,image/webp"
+                            >
+                            <div class="profile-dropzone-inner">
+                                <div class="profile-dropzone-icon">
+                                    <i class="fas fa-camera"></i>
+                                </div>
+                                <div class="profile-dropzone-copy">
+                                    <div class="profile-dropzone-title">Drag image here or Browse</div>
+                                    <div class="profile-dropzone-subtitle" id="selectedFileName">
+                                        {% if user.profile_image %}{{ user.profile_image.name|cut:"profile_images/" }}{% else %}PNG, JPG or WEBP up to 5 MB{% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% if form.profile_image.errors %}
+                            <div class="profile-field-error">{{ form.profile_image.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="profile-actions">
+                    <button type="submit" class="btn btn-premium profile-save-btn" id="profileSaveBtn">
+                        <span class="btn-label">Save Profile</span>
+                        <span class="spinner-border spinner-border-sm d-none" role="status" aria-hidden="true"></span>
+                    </button>
                 </div>
             </form>
         </div>
-    </div>
+
+        <aside class="profile-panel profile-summary-panel">
+            <div class="profile-panel-header">
+                <div>
+                    <h2>Account Snapshot</h2>
+                    <p>Quick visibility into your account status.</p>
+                </div>
+            </div>
+
+            <div class="profile-summary-list">
+                <div class="profile-summary-row">
+                    <span class="profile-summary-label">Active services</span>
+                    <span class="profile-summary-value">{{ pending_services }}</span>
+                </div>
+                <div class="profile-summary-row">
+                    <span class="profile-summary-label">Unread notifications</span>
+                    <span class="profile-summary-value">{{ notifications_count }}</span>
+                </div>
+                <div class="profile-summary-row">
+                    <span class="profile-summary-label">Completed services</span>
+                    <span class="profile-summary-value">{{ completed_services }}</span>
+                </div>
+                <div class="profile-summary-row">
+                    <span class="profile-summary-label">Joined</span>
+                    <span class="profile-summary-value">{{ user.date_joined|date:"M d, Y" }}</span>
+                </div>
+            </div>
+
+            <div class="profile-summary-cta">
+                <a href="{% url 'vehicle_list' %}" class="btn btn-premium w-100">View Vehicles</a>
+            </div>
+        </aside>
+    </section>
 </div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const form = document.getElementById('profileForm');
+    const fileInput = document.getElementById('{{ form.profile_image.id_for_label }}');
+    const previews = document.querySelectorAll('[data-profile-preview]');
+    const fallbacks = document.querySelectorAll('[data-profile-fallback]');
+    const fileName = document.getElementById('selectedFileName');
+    const saveBtn = document.getElementById('profileSaveBtn');
+    const dropzone = document.getElementById('profileDropzone');
+
+    if (!fileInput || !fileName || !dropzone) return;
+
+    const applyPreview = (file) => {
+        if (!file) return;
+        fileName.textContent = file.name;
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            previews.forEach((preview) => {
+                preview.src = e.target.result;
+                preview.classList.remove('d-none');
+            });
+            fallbacks.forEach((fallback) => fallback.classList.add('d-none'));
+        };
+        reader.readAsDataURL(file);
+    };
+
+    fileInput.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (file) applyPreview(file);
+    });
+
+    ['dragenter', 'dragover'].forEach((eventName) => {
+        dropzone.addEventListener(eventName, (e) => {
+            e.preventDefault();
+            dropzone.classList.add('is-dragover');
+        });
+    });
+
+    ['dragleave', 'drop'].forEach((eventName) => {
+        dropzone.addEventListener(eventName, (e) => {
+            e.preventDefault();
+            dropzone.classList.remove('is-dragover');
+        });
+    });
+
+    dropzone.addEventListener('drop', (e) => {
+        const file = e.dataTransfer.files && e.dataTransfer.files[0];
+        if (!file) return;
+        const dataTransfer = new DataTransfer();
+        dataTransfer.items.add(file);
+        fileInput.files = dataTransfer.files;
+        applyPreview(file);
+    });
+
+    if (form && saveBtn) {
+        form.addEventListener('submit', () => {
+            saveBtn.disabled = true;
+            const spinner = saveBtn.querySelector('.spinner-border');
+            const label = saveBtn.querySelector('.btn-label');
+            if (spinner) spinner.classList.remove('d-none');
+            if (label) label.textContent = 'Saving...';
+        });
+    }
+});
+</script>
 {% endblock %}
